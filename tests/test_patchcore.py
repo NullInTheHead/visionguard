@@ -284,3 +284,23 @@ def test_frozen_layers_require_complete_sweep(tmp_path):
     selection.write_text("\n".join(selection.read_text().splitlines()[:-1]))
     with pytest.raises(ValueError, match="90"):
         selected_spec("dinov2", str(selection))
+
+
+def test_early_exit_keeps_vit_features_and_skips_tail():
+    from dataclasses import replace
+
+    vit = pytest.importorskip("timm.models.vision_transformer")
+    extractor = FeatureExtractor("toy")
+    extractor.model = vit.VisionTransformer(
+        img_size=16, patch_size=4, embed_dim=16, depth=4, num_heads=2
+    ).eval()
+    extractor.spec = replace(BACKBONES["vit_sup"], layers=(0, 2))
+    image = torch.rand(1, 3, 16, 16)
+    baseline = extractor(image)
+    tail = []
+    extractor.model.blocks[3].register_forward_hook(lambda *_: tail.append(True))
+    extractor.spec = replace(extractor.spec, stop_early=True)
+    truncated = extractor(image)
+    assert len(truncated) == 2 and not tail
+    for expected, actual in zip(baseline, truncated, strict=True):
+        assert torch.equal(expected, actual)

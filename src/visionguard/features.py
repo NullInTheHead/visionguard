@@ -25,6 +25,7 @@ class BackboneSpec:
     layers: tuple[int, ...]  # timm feature indices (cnn) or 0-based block indices (vit)
     resize: int
     crop: int
+    stop_early: bool = False
 
     @property
     def preprocess(self) -> Preprocess:
@@ -111,7 +112,10 @@ class FeatureExtractor(nn.Module):
         if self.spec.kind == "vit":
             return list(
                 self.model.forward_intermediates(
-                    x, indices=list(self.spec.layers), intermediates_only=True
+                    x,
+                    indices=list(self.spec.layers),
+                    intermediates_only=True,
+                    stop_early=self.spec.stop_early,
                 )
             )
         return list(self.model(x))
@@ -152,4 +156,6 @@ def selected_spec(backbone: str, selection: str | None) -> BackboneSpec:
     chosen = [r["layers"] for r in rows if r["backbone"] == backbone and r["selected"] == "True"]
     if len(chosen) != 1:
         raise ValueError(f"Missing or ambiguous layer selection for {backbone}")
-    return replace(spec, layers=tuple(map(int, chosen[0].split(","))))
+    # Keep the existing full-depth sweep protocol intact. Once frozen,
+    # later blocks can be omitted without changing either selected feature.
+    return replace(spec, layers=tuple(map(int, chosen[0].split(","))), stop_early=True)
