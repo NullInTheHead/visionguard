@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionGuard · Inspection bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#19252e;font:15px/1.5 system-ui}main,header{width:min(1080px,94%);margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #cad3da}strong{font-size:19px;letter-spacing:-.6px}strong:before{content:'◈';color:#097568;margin-right:8px}
+small,label,figcaption{font:600 11px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:#50616b}
+h1{font-size:clamp(26px,4vw,37px);letter-spacing:-1.6px;margin:24px 0 12px}nav{justify-content:start;align-items:end}
+select,button,.upload{display:block;margin:5px 0 0;background:white;border:1px solid #cbd5da;border-radius:7px;padding:10px 14px;font:500 14px/20px system-ui;letter-spacing:0;text-transform:none;color:#19252e;cursor:pointer;max-width:100%}
+button{background:#126b60;color:white;border-color:transparent}button:hover,.upload:hover{filter:brightness(.93)}
+article{display:grid;grid-template-columns:1.9fr 1fr;gap:18px;margin:24px 0 12px}
+section{background:white;border:1px solid #d9e0e4;padding:22px;border-radius:12px;min-width:0}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+img{width:100%;display:block;aspect-ratio:1;border-radius:6px;background:#23313a;margin-top:8px}figure{margin:0}
+p{color:#52616c;font-size:14px;margin-bottom:0}output{font:600 36px/1.5 ui-monospace,monospace;letter-spacing:-2px}
+b{color:#006459;background:#daf5eb;padding:5px 10px;border-radius:5px}b.reject{color:#a53c14;background:#ffebdb}
+input[type=range]{width:100%;accent-color:#087c6b;margin:15px 0}
+hr{border:0;border-bottom:1px solid #dae1e6;margin:18px 0}a{color:#006459}
+#chart{position:relative;height:76px;margin-top:18px;display:flex;gap:2px;align-items:end;background:linear-gradient(#fff,#f2f5f7)}
+i{flex:1;background:#35998d;display:flex;align-items:start}em{width:100%;background:#d96844}aside{position:absolute;top:0;bottom:0;width:2px;background:#1b2832}
+@media(max-width:760px){article{grid-template-columns:1fr}section{padding:14px}label{max-width:100%}}
+</style>
+<header><strong>VisionGuard</strong><small>PatchCore / WideResNet-50</small></header>
+<main><h1>Inspect a product</h1>
+<nav><label>Product<select id="category"></select></label><label>Test image<select id="sample"></select></label>
+<button id="run">Inspect sample</button><label class="upload" tabindex="0">Upload image<input hidden id="file" type="file" accept="image/png,image/jpeg"></label></nav>
+<article><section><div class="photos"><figure><figcaption>Camera crop</figcaption><img id="original" alt="Input crop"></figure>
+<figure><figcaption>Anomaly overlay</figcaption><img id="overlay" alt="Heatmap"></figure></div>
+<p id="status" role="status">Loading samples…</p><p>Orange highlights unusual patches relative to this image. The model sees only the central 224 × 224 pixels of a 256 × 256 resize.</p></section>
+<section><small>Anomaly score</small><div class="row"><output id="score">—</output><b id="decision">Pending</b></div>
+<hr><div class="row"><label for="threshold">Threshold</label><span id="value"></span></div>
+<input type="range" id="threshold" step="0.00001" min="0"><a href="#" id="reset">Restore calibrated threshold</a>
+<hr><small id="group"></small><div id="chart"></div><p>Green · good &nbsp; Orange · defect</p><p id="metrics"></p></section></article>
+<p>Moving the threshold changes the decision and test counts. Use the frozen threshold for reporting. Uploaded images stay on this computer.</p></main>
+<script>
+const el=id=>document.getElementById(id), category=el('category'),sample=el('sample'),slider=el('threshold');
+let data,current,score,request=0;
+function update(){
+ const t=+slider.value, pos=current.cases.filter(x=>x[2]), neg=current.cases.filter(x=>!x[2]);
+ el('value').textContent=t.toFixed(4);
+ el('score').textContent=score==null?'—':score.toFixed(4);
+ el('decision').textContent=score==null?'Pending':score>=t?'Flag':'Pass';
+ el('decision').className=score>=t&&score!=null?'reject':'';
+ el('metrics').textContent=pos.filter(x=>x[1]>=t).length+' / '+pos.length+' defects flagged · '+neg.filter(x=>x[1]>=t).length+' / '+neg.length+' good parts rejected';
+ el('chart').lastChild.style.left=100*t/slider.max+'%';
+}
+function change(){
+ current=data[category.value];sample.replaceChildren();
+ for(const [id] of current.cases)sample.add(new Option(id.split('/').slice(2).join(' · ').replaceAll('_',' '),id));
+ slider.max=Math.max(current.threshold,...current.cases.map(x=>x[1]))*1.05;
+ slider.value=current.threshold;
+ el('group').textContent=(current.held?'Held-out':'Development')+' · '+current.cases.length+' test images';
+ const bins=Array.from({length:36},()=>[0,0]);
+ for(const [,s,l] of current.cases)bins[Math.floor(36*s/slider.max)][l]++;
+ const peak=Math.max(...bins.map(([a,b])=>a+b));
+ el('chart').innerHTML=bins.map(([a,b])=>'<i style="height:'+100*(a+b)/peak+'%"><em style="height:'+100*b/(a+b||1)+'%"></em></i>').join('')+'<aside></aside>';
+ inspect();
+}
+async function inspect(file){
+ const n=++request;score=null;update();
+ for(const id of ['original','overlay'])el(id).removeAttribute('src');
+ el('status').textContent='Scoring locally… A new product may need a few minutes to build its reference bank.';
+ try{
+ if(file&&file.size>8000000)throw Error('Choose a PNG or JPEG under 8 MB.');
+ const res=await fetch('/inspect',{method:'POST',headers:{'X-Inspection':'1',Category:category.value,Sample:sample.value},body:file});
+ const result=await res.json();if(n!==request)return;
+ if(!res.ok)throw Error(result.error);
+ score=result.score;
+ for(const id of ['original','overlay'])el(id).src=result[id];
+ el('status').textContent=file?'Uploaded · '+file.name:'Test image · '+sample.selectedOptions[0].text;
+ update();
+ }catch(e){if(n===request)el('status').textContent=e.message}
+}
+slider.oninput=update;el('reset').onclick=e=>{e.preventDefault();slider.value=current.threshold;update()};
+el('file').onchange=e=>{if(e.target.files.length)inspect(e.target.files[0]);e.target.value=''};
+document.querySelector('.upload').onkeydown=e=>{if(e.key==='Enter')el('file').click()};
+category.onchange=change;sample.onchange=el('run').onclick=()=>inspect();
+fetch('/catalog').then(r=>r.json()).then(d=>{data=d;for(const c of Object.keys(d).sort())category.add(new Option(c.replace('_',' '),c));change()});
+</script></html>

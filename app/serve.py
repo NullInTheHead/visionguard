@@ -1,0 +1,124 @@
+"""Local inspection workbench. Run from the repository root after installing models."""
+
+import base64
+import csv
+import io
+import json
+from functools import lru_cache
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+from PIL import Image
+
+from visionguard.data import CATEGORIES, Preprocess, Sample
+
+DATA = Path("data/mvtec_anomaly_detection")
+RESULTS = Path("results/e1")
+APP = Path(__file__).parent
+
+
+def catalog():
+    records = {}
+    for suffix in ("", "_held_out"):
+        with (RESULTS / f"threshold_wrn50{suffix}.csv").open() as thresholds:
+            for row in csv.DictReader(thresholds):
+                name = row["category"]
+                with (RESULTS / "scores" / f"wrn50_{name}.csv").open() as scores:
+                    cases = [
+                        [x["id"], float(x["score"]), int(x["label"])]
+                        for x in csv.DictReader(scores)
+                        if x["split"] == "test"
+                    ]
+                records[name] = dict(
+                    threshold=float(row["threshold"]), cases=cases, held=bool(suffix)
+                )
+    return records
+
+
+CATALOG = catalog()
+
+
+@lru_cache(maxsize=1)
+def detector(category):
+    import torch
+
+    from visionguard.banks import category_coreset
+    from visionguard.features import FeatureExtractor
+    from visionguard.patchcore import PatchCore
+
+    torch.set_num_threads(2)
+    model = PatchCore(FeatureExtractor("wrn50"), batch_size=1)
+    model.set_memory_bank(category_coreset(model, "wrn50", DATA, category, 0.1, 0.1, 0))
+    return model
+
+
+def png(pixels):
+    buf = io.BytesIO()
+    Image.fromarray(np.uint8(np.clip(pixels * 255, 0, 255))).save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def inspect(category, case, raw):
+    if category not in CATEGORIES:
+        raise ValueError("Unknown category")
+    with TemporaryDirectory() as tmp:
+        if raw:
+            path = Path(tmp) / "input.png"
+            with Image.open(io.BytesIO(raw), formats=["PNG", "JPEG"]) as upload:
+                if upload.width * upload.height > 16_000_000:
+                    raise ValueError("Image exceeds 16 megapixels")
+                upload.convert("RGB").save(path)
+        else:
+            if case not in {item[0] for item in CATALOG[category]["cases"]}:
+                raise ValueError("Unknown sample")
+            path = DATA / (case + ".png")
+        with Image.open(path) as image:
+            pixels = Preprocess().image(image).transpose(1, 2, 0)
+        output = detector(category).predict([Sample(category, "test", "good", path)])
+        heat = output.maps[0]
+        strength = ((heat - heat.min()) / max(float(np.ptp(heat)), 1e-8)) ** 2
+        alpha = 0.8 * strength[..., None]
+        overlay = pixels * (1 - alpha) + alpha * np.array([1.0, 0.23, 0.03])
+        return dict(score=float(output.scores[0]), original=png(pixels), overlay=png(overlay))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, data, mime="application/json", status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/":
+            self.reply((APP / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif self.path == "/catalog":
+            self.reply(json.dumps(CATALOG).encode())
+        else:
+            self.send_error(404)
+
+    def do_POST(self):
+        if self.path != "/inspect" or self.headers.get("X-Inspection") != "1":
+            return self.send_error(403)
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 <= size <= 8_000_000:
+                return self.send_error(413)
+            result = inspect(
+                self.headers.get("Category"), self.headers.get("Sample"), self.rfile.read(size)
+            )
+            self.reply(json.dumps(result).encode())
+        except FileNotFoundError:
+            self.reply(b'{"error":"Install MVTec AD locally to score images."}', status=422)
+        except (OSError, ValueError, RuntimeError, Image.DecompressionBombError) as error:
+            print(error)
+            self.reply(b'{"error":"Check the image, weights and local dataset."}', status=422)
+
+
+if __name__ == "__main__":
+    print("Open http://127.0.0.1:8765")
+    HTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
