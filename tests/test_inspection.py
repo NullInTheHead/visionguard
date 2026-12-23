@@ -57,3 +57,45 @@ def test_four_shot_rejects_repeated_crops(tmp_path):
     copy.save(references[-1].path)
     with pytest.raises(demo["ReferenceOverlap"]):
         demo["check_references"](query, references)
+
+
+def test_preview_contains_extremes_and_both_error_examples():
+    catalog = demo["CATALOG"]
+    assert sum(len(group["cases"]) for group in catalog.values()) == 1725
+    for record in catalog.values():
+        selected = list(demo["examples"](record))
+        assert len({case for case, _, _ in selected}) == 4
+        for label in (0, 1):
+            scores = [s for _, s, y in record["cases"] if y == label]
+            assert {s for _, s, y in selected if y == label} == {min(scores), max(scores)}
+    for case, expected_label in (("pill/test/crack/001", 1), ("carpet/test/good/006", 0)):
+        group = catalog[case.split("/")[0]]
+        _, score, label = next(row for row in demo["examples"](group) if row[0] == case)
+        assert label == expected_label
+        assert (score >= group["threshold"]) != bool(label)
+
+
+def test_benchmark_controls_cover_complete_reference_runs():
+    rows = demo["benchmarks"]()
+    expected = {
+        (model, k) for model in ("clip", "dinov2", "vit_sup", "wrn50") for k in (0, 1, 2, 4, 8)
+    }
+    assert {(row["backbone"], int(row["k"])) for row in rows} == expected
+    assert len(rows) == len(expected)
+    assert all(0 <= float(row[key]) <= 1 for row in rows for key in ("mean", "std", "full"))
+
+
+def test_preview_and_offline_bundle_share_assets(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path("app").resolve()))
+    export = runpy.run_path("app/export_preview.py")["export"]
+    export(tmp_path, {"products": {}, "benchmarks": demo["benchmarks"]()})
+    static = (tmp_path / "index.html").read_text()
+    script = (tmp_path / "cases.js").read_text()
+    offline = (tmp_path / "VisionGuard.html").read_text()
+    assert script.startswith("window.preview = ")
+    assert script in offline
+    assert (
+        static.replace('<script src="cases.js"></script>', f"<script>{script}</script>") == offline
+    )
+    for asset in ("inspection.css", "inspection.js"):
+        assert (Path("app") / asset).read_text() in static

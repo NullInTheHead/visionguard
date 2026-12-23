@@ -5,9 +5,11 @@
 [**Try VisionGuard on Hugging Face**](https://huggingface.co/spaces/NullInTheHead/visionguard)
 · [Run locally with your own images](#local-inspection-bench)
 
-The browser preview uses 52 precomputed examples from 13 products. Choose **Show a miss**
-or **Show a false alarm** and adjust the threshold to see how the decision changes across
-the selected product’s full test set.
+Explore 60 precomputed examples across all 15 MVTec AD products. Slide between
+the original and its heatmap. Choose **Show a miss** or **Show a false alarm** and
+adjust the threshold to see the trade-off across a product’s entire test set.
+**Benchmarks** compares four backbones on five held-out products as the number
+of normal reference images changes.
 
 **Industrial anomaly detection under distribution shift.** Under which kinds of shift does a
 pretrained-feature detector keep working, and how few reference images does it need to
@@ -19,7 +21,7 @@ frozen threshold catches **80% of defects**. The gap is largest on screws.
 
 ## Local inspection bench
 
-![Changing the threshold for defective and intact bottles](docs/inspection.gif)
+![Inspecting a damaged cable and lowering the threshold to catch a missed defect](docs/inspection.gif)
 
 After [setup](#setup) and installing MVTec AD, run `python app/serve.py` from the
 repository root and open <http://127.0.0.1:8765>. Requires the models extra. The first
@@ -27,18 +29,26 @@ run downloads WideResNet-50 weights if needed. Each new product can take several
 minutes to build its CPU reference bank, cached under `cache/banks/`.
 
 Choose a test image or upload a PNG or JPEG (up to 8 MB and 16 MP) of the same product.
-Uploads stay local and are discarded after scoring. The slider updates the current
-decision and the historical test counts. Restore the calibrated threshold before comparing
+Uploads stay local. The server discards temporary files after scoring. The browser
+keeps the selected query until you switch images or leave the page, so you can
+rescore it with different references. The threshold slider updates the decision
+and the historical test counts. Restore the calibrated threshold before comparing
 with the table. Scores use live CPU inference and may differ slightly from the saved MPS run.
 The overlay is scaled per image, so compare anomaly scores across samples within a product,
 not the intensity of orange. Demo imagery adapted from MVTec AD © MVTec Software GmbH,
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The GIF shares that licence.
 
-**Four-shot mode.** Expand “Try four of your own normal reference images” and choose
-four normal examples, then select a test image or upload a query. This uses all four
+**Four-shot mode.** Choose **Use four references** and select four distinct
+normal examples, then select a test image or upload a query. This uses all four
 images' patches without subsampling. The calibrated decision and historical counts
 are hidden because they belong to a different bank. Choose “Use standard bank” to
 restore them. Never include the query in its own reference set.
+
+**Offline preview.** With the same setup, run `python app/export_preview.py` to
+generate `outputs/preview/VisionGuard.html`. The export uses the highest and
+lowest scores in each class for each product. Counts include all 1,725 test images
+across the 15 products. The accompanying `index.html` and `cases.js` serve the same
+preview on a static host. Only the local Python app accepts uploads.
 
 ## Results so far: E1 (WideResNet-50, in-category detection)
 

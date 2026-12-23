@@ -40,6 +40,32 @@ def catalog():
 CATALOG = catalog()
 
 
+def benchmarks():
+    with Path("results/comparison/recovery.csv").open() as scores:
+        return list(csv.DictReader(scores))
+
+
+def examples(record):
+    """Take both score extremes per label, including hard cases."""
+    for label in (1, 0):
+        group = [row for row in record["cases"] if row[2] == label]
+        for select in (max, min):
+            yield select(group, key=lambda row: row[1])
+
+
+@lru_cache(maxsize=len(CATEGORIES))
+def thumbnail(category):
+    case, _, _ = next(examples(CATALOG[category]))
+    path = DATA / (case + ".png")
+    if not path.is_file():
+        return None
+    with Image.open(path) as image:
+        image.thumbnail((144, 144))
+        buf = io.BytesIO()
+        image.convert("RGB").save(buf, format="JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 @lru_cache(maxsize=1)
 def extractor():
     import torch
@@ -153,8 +179,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self.reply((APP / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif self.path in ("/inspection.css", "/inspection.js"):
+            mime = "text/css" if self.path.endswith(".css") else "text/javascript"
+            self.reply((APP / self.path[1:]).read_bytes(), mime + "; charset=utf-8")
+        elif self.path == "/benchmarks":
+            self.reply(json.dumps(benchmarks()).encode())
         elif self.path == "/catalog":
-            self.reply(json.dumps(CATALOG).encode())
+            # Send the small gallery before the first inference occupies the server.
+            records = {k: dict(v, thumbnail=thumbnail(k)) for k, v in CATALOG.items()}
+            self.reply(json.dumps(records).encode())
         else:
             self.send_error(404)
 
