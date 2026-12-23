@@ -8,7 +8,7 @@ recover on a product it has never seen?
 
 On five held-out products the detector averages **0.986 image AUROC**, but the
 frozen threshold catches **80% of defects**. The gap is largest on screws.
-[Inspect the errors](results/failures/examples.png) or [read the protocol](docs/protocol.md).
+[Read the study](docs/field-notes.md), [inspect the errors](results/failures/examples.png) or [read the protocol](docs/protocol.md).
 
 ## Local inspection bench
 
@@ -230,6 +230,13 @@ now frozen at 0.13 in `configs/base.yaml`) and reports a leave-one-category-out 
 `python scripts/make_tables.py` regenerates the README results tables from the CSVs.
 
 ## Phase 3: new products (E2)
+
+With eight references, hazelnut reaches 0.985 mean image AUROC across five seeds.
+Screw reaches only 0.553. Rotating those same screw references in 45° increments
+raises the mean to 0.733 at over six times the bank size. See the
+[per-product results and timing trade-off](docs/field-notes.md#what-changes-with-eight-examples).
+
+![Effect of rotating reference images](results/e2/rotation_wrn50_image_auroc.png)
 
 Zero-shot and few-shot detection on the five held-out products, with every setting frozen:
 
