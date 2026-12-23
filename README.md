@@ -27,6 +27,12 @@ The overlay is scaled per image, so compare anomaly scores across samples within
 not the intensity of orange. Demo imagery adapted from MVTec AD © MVTec Software GmbH,
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The GIF shares that licence.
 
+**Four-shot mode.** Expand “Try four of your own normal reference images” and choose
+four normal examples, then select a test image or upload a query. This uses all four
+images' patches without subsampling. The calibrated decision and historical counts
+are hidden because they belong to a different bank. Choose “Use standard bank” to
+restore them. Never include the query in its own reference set.
+
 ## Results so far: E1 (WideResNet-50, in-category detection)
 
 Our PatchCore, 10% coreset. Each category's memory bank comes from 90% of its own

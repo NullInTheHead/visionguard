@@ -25,18 +25,23 @@ i{flex:1;background:#35998d;display:flex;align-items:start}em{width:100%;backgro
 <main><h1>Inspect a product</h1>
 <nav><label>Product<select id="category"></select></label><label>Test image<select id="sample"></select></label>
 <button id="run">Inspect sample</button><label class="upload" tabindex="0">Upload image<input hidden id="file" type="file" accept="image/png,image/jpeg"></label></nav>
+<details style="margin-top:16px"><summary style="cursor:pointer">Try four of your own normal reference images</summary>
+<p>Choose exactly four distinct PNG or JPEG examples of the same product in good condition. This bank has no calibrated threshold. Inspect the score and overlay only.</p>
+<div class="row"><input id="refs" type="file" multiple accept="image/png,image/jpeg" aria-label="Four reference images"><button id="clear">Use standard bank</button></div></details>
 <article><section><div class="photos"><figure><figcaption>Camera crop</figcaption><img id="original" alt="Input crop"></figure>
 <figure><figcaption>Anomaly overlay</figcaption><img id="overlay" alt="Heatmap"></figure></div>
 <p id="status" role="status">Loading samples…</p><p>Orange highlights unusual patches relative to this image. The model sees only the central 224 × 224 pixels of a 256 × 256 resize.</p></section>
 <section><small>Anomaly score</small><div class="row"><output id="score">—</output><b id="decision">Pending</b></div>
-<hr><div class="row"><label for="threshold">Threshold</label><span id="value"></span></div>
+<div id="standard"><hr><div class="row"><label for="threshold">Threshold</label><span id="value"></span></div>
 <input type="range" id="threshold" step="0.00001" min="0"><a href="#" id="reset">Restore calibrated threshold</a>
-<hr><small id="group"></small><div id="chart"></div><p>Green · good &nbsp; Orange · defect</p><p id="metrics"></p></section></article>
+<hr><small id="group"></small><div id="chart"></div><p>Green · good &nbsp; Orange · defect</p><p id="metrics"></p></div><p id="custom" hidden>Four references · No calibrated decision. Compare scores only while using the same references.</p></section></article>
 <p>Moving the threshold changes the decision and test counts. Use the frozen threshold for reporting. Uploaded images stay on this computer.</p></main>
 <script>
 const el=id=>document.getElementById(id), category=el('category'),sample=el('sample'),slider=el('threshold');
 let data,current,score,request=0;
 function update(){
+ const custom=el('refs').files.length>0;
+ el('standard').hidden=custom;el('custom').hidden=!custom;el('decision').hidden=custom;
  const t=+slider.value, pos=current.cases.filter(x=>x[2]), neg=current.cases.filter(x=>!x[2]);
  el('value').textContent=t.toFixed(4);
  el('score').textContent=score==null?'—':score.toFixed(4);
@@ -62,8 +67,10 @@ async function inspect(file){
  for(const id of ['original','overlay'])el(id).removeAttribute('src');
  el('status').textContent='Scoring locally… A new product may need a few minutes to build its reference bank.';
  try{
- if(file&&file.size>8000000)throw Error('Choose a PNG or JPEG under 8 MB.');
- const res=await fetch('/inspect',{method:'POST',headers:{'X-Inspection':'1',Category:category.value,Sample:sample.value},body:file});
+ const refs=Array.from(el('refs').files);
+ if(refs.length&&refs.length!==4)throw Error('Select exactly four normal images or use the standard bank.');
+ if(refs.some(f=>f.size>8000000)||file&&file.size>8000000)throw Error('Choose a PNG or JPEG under 8 MB.');
+ const res=await fetch('/inspect',{method:'POST',headers:{'X-Inspection':'1',Category:category.value,Sample:sample.value,'Reference-Sizes':refs.map(f=>f.size).join(',')},body:new Blob(file?[...refs,file]:refs)});
  const result=await res.json();if(n!==request)return;
  if(!res.ok)throw Error(result.error);
  score=result.score;
@@ -75,6 +82,8 @@ async function inspect(file){
 slider.oninput=update;el('reset').onclick=e=>{e.preventDefault();slider.value=current.threshold;update()};
 el('file').onchange=e=>{if(e.target.files.length)inspect(e.target.files[0]);e.target.value=''};
 document.querySelector('.upload').onkeydown=e=>{if(e.key==='Enter')el('file').click()};
-category.onchange=change;sample.onchange=el('run').onclick=()=>inspect();
+el('refs').onchange=()=>inspect();
+el('clear').onclick=()=>{el('refs').value='';inspect()};
+category.onchange=()=>{el('refs').value='';change()};sample.onchange=el('run').onclick=()=>inspect();
 fetch('/catalog').then(r=>r.json()).then(d=>{data=d;for(const c of Object.keys(d).sort())category.add(new Option(c.replace('_',' '),c));change()});
 </script></html>

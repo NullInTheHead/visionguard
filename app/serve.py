@@ -41,15 +41,21 @@ CATALOG = catalog()
 
 
 @lru_cache(maxsize=1)
-def detector(category):
+def extractor():
     import torch
 
-    from visionguard.banks import category_coreset
     from visionguard.features import FeatureExtractor
-    from visionguard.patchcore import PatchCore
 
     torch.set_num_threads(2)
-    model = PatchCore(FeatureExtractor("wrn50"), batch_size=1)
+    return FeatureExtractor("wrn50")
+
+
+@lru_cache(maxsize=1)
+def detector(category):
+    from visionguard.banks import category_coreset
+    from visionguard.patchcore import PatchCore
+
+    model = PatchCore(extractor(), batch_size=1)
     model.set_memory_bank(category_coreset(model, "wrn50", DATA, category, 0.1, 0.1, 0))
     return model
 
@@ -60,23 +66,56 @@ def png(pixels):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def inspect(category, case, raw):
+def write_image(raw, path):
+    with Image.open(io.BytesIO(raw), formats=["PNG", "JPEG"]) as upload:
+        if upload.width * upload.height > 16_000_000:
+            raise ValueError("Image exceeds 16 megapixels")
+        upload.convert("RGB").save(path)
+    return path
+
+
+def unpack(body, lengths):
+    if not lengths:
+        if len(body) > 8_000_000:
+            raise ValueError("Query too large")
+        return body, []
+    sizes = [int(n) for n in lengths.split(",")]
+    if len(sizes) != 4 or not all(0 < n <= 8_000_000 for n in sizes):
+        raise ValueError("Expected four reference files")
+    if not 0 <= len(body) - sum(sizes) <= 8_000_000:
+        raise ValueError("Invalid query length")
+    offset = 0
+    references = []
+    for n in sizes:
+        references.append(body[offset : offset + n])
+        offset += n
+    return body[offset:], references
+
+
+def inspect(category, case, raw, references=()):
     if category not in CATEGORIES:
         raise ValueError("Unknown category")
     with TemporaryDirectory() as tmp:
         if raw:
-            path = Path(tmp) / "input.png"
-            with Image.open(io.BytesIO(raw), formats=["PNG", "JPEG"]) as upload:
-                if upload.width * upload.height > 16_000_000:
-                    raise ValueError("Image exceeds 16 megapixels")
-                upload.convert("RGB").save(path)
+            path = write_image(raw, Path(tmp) / "input.png")
         else:
             if case not in {item[0] for item in CATALOG[category]["cases"]}:
                 raise ValueError("Unknown sample")
             path = DATA / (case + ".png")
         with Image.open(path) as image:
             pixels = Preprocess().image(image).transpose(1, 2, 0)
-        output = detector(category).predict([Sample(category, "test", "good", path)])
+        if references:
+            from visionguard.patchcore import PatchCore
+
+            normal = [
+                Sample(category, "train", "good", write_image(blob, Path(tmp) / f"ref{i}.png"))
+                for i, blob in enumerate(references)
+            ]
+            model = PatchCore(extractor(), batch_size=1)
+            model.set_memory_bank(model.embed_samples(normal))
+        else:
+            model = detector(category)
+        output = model.predict([Sample(category, "test", "good", path)])
         heat = output.maps[0]
         strength = ((heat - heat.min()) / max(float(np.ptp(heat)), 1e-8)) ** 2
         alpha = 0.8 * strength[..., None]
@@ -106,10 +145,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if not 0 <= size <= 8_000_000:
+            if not 0 <= size <= 40_000_000:
                 return self.send_error(413)
             result = inspect(
-                self.headers.get("Category"), self.headers.get("Sample"), self.rfile.read(size)
+                self.headers.get("Category"),
+                self.headers.get("Sample"),
+                *unpack(self.rfile.read(size), self.headers.get("Reference-Sizes")),
             )
             self.reply(json.dumps(result).encode())
         except FileNotFoundError:
