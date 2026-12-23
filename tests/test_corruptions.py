@@ -82,3 +82,31 @@ def test_shift_run_can_resume(fake_mvtec, tmp_path):
     assert frame.iloc[1:].threshold.isna().all()
     for path in (tmp_path / "scores").glob("*.csv"):
         assert pd.read_csv(path).id.str.startswith("screw/test/").all()
+
+
+def test_cached_crops_preserve_each_shift(fake_mvtec, monkeypatch):
+    import runpy
+
+    from visionguard.data import MVTecDataset, Preprocess, by_split, index_category
+
+    pytest.importorskip("torch")
+    dataset = runpy.run_path("scripts/run_e3.py")["ShiftedDataset"]
+    samples = by_split(index_category(fake_mvtec, "screw"), "test")
+    prep = Preprocess(64, 56)
+    cache = {}
+    for kind in LEVELS:
+        for severity in range(1, 6):
+            shift = Corruption(kind, severity)
+            cached = dataset(samples, prep, shift, cache)
+            original = dataset(samples, prep, shift)
+            for idx in range(len(samples)):
+                actual, expected = cached[idx], original[idx]
+                for key in ("image", "mask", "id"):
+                    np.testing.assert_array_equal(actual[key], expected[key])
+
+    def unexpected_load(*args):
+        pytest.fail("Repeated shifts should reuse the clean crop")
+
+    monkeypatch.setattr(MVTecDataset, "__getitem__", unexpected_load)
+    assert len(cache) == len(samples)
+    assert cached[0]["id"] == samples[0].id

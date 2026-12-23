@@ -423,6 +423,14 @@ python scripts/run_e3.py --allow-held-out --recovery --batch-size 4
 python scripts/compare_backbones.py
 ```
 
+With the default single-process loader, E3 decodes each test image once per product
+and keeps a clean RGB crop and mask in memory. Each shift starts from that crop.
+Rows with `crop_cache=True` include this optimization. Loading times for subsequent
+shifts exclude the initial decode, so use the separate benchmark below for latency
+comparisons. For the default dataset E3 reuses E2's clean reference banks when the
+backbone, selected layers and bank settings match. Use a separate cache when changing
+the dataset in place.
+
 ### Scoring cost and error analysis
 
 ```bash

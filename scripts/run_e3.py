@@ -15,6 +15,7 @@ from pathlib import Path
 
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
+import numpy as np
 import pandas as pd
 import torch
 from torch.utils.data import DataLoader
@@ -38,24 +39,36 @@ KEY = ["backbone", "category", "corruption", "severity", "k", "seed"]
 
 
 class ShiftedDataset(MVTecDataset):
-    def __init__(self, samples, preprocess, shift):
+    def __init__(self, samples, preprocess, shift, crops=None):
         super().__init__(samples, preprocess)
         self.shift = shift
+        self.crops = crops
 
     def __getitem__(self, idx):
-        item = super().__getitem__(idx)
+        sample = self.samples[idx]
+        if self.crops is None or sample not in self.crops:
+            item = super().__getitem__(idx)
+            if self.crops is not None:
+                # Preprocess starts with 8-bit RGB. Keep one compact clean copy
+                # per sample, never the output of a particular corruption.
+                rgb = np.rint(item["image"] * 255).astype(np.uint8)
+                self.crops[sample] = {**item, "image": rgb}
+        else:
+            item = self.crops[sample].copy()
+            item["image"] = item["image"].astype(np.float32) / 255.0
         item["image"] = self.shift(item["image"], item["id"])
         return item
 
 
 class ShiftedScorer(PatchCore):
     shift = None
+    crops = None
 
     def _loader(self, samples):
         if self.shift is None:
             return super()._loader(samples)
         return DataLoader(
-            ShiftedDataset(samples, self.extractor.preprocess, self.shift),
+            ShiftedDataset(samples, self.extractor.preprocess, self.shift, self.crops),
             batch_size=self.batch_size,
             num_workers=self.num_workers,
         )
@@ -155,22 +168,29 @@ def main(argv=None):
         meta["role"] = "held_out" if category in split.held_out else "dev"
         reference, calibration, test = reference_pool(root, category, cal["fraction"], cal["seed"])
         model.shift = None
-        # Only reuse WRN-50's existing E2 banks on the default data. Other
-        # models, custom datasets and layer selections must build their own.
-        cache = (
-            "cache/banks"
-            if name == "wrn50" and not args.root and args.config == "configs/e3.yaml"
-            else None
-        )
+        # E2 and E3 share the clean split, embeddings and coreset settings.
+        # Keep the selected ViT block pair in the key, exactly as in run_e2.
+        cache = None
+        if not args.root and args.config == "configs/e3.yaml":
+            if name == "wrn50":
+                cache = Path("cache/banks")
+            elif args.selection:
+                layers = "_".join(map(str, model.extractor.spec.layers))
+                cache = Path("cache/banks") / f"layers_{layers}"
+        model.crops = {} if model.num_workers == 0 else None
+        meta["crop_cache"] = model.crops is not None
         bank = category_coreset(
             model, name, root, category, opts["coreset_ratio"], cal["fraction"], cal["seed"], cache
         )
         model.set_memory_bank(bank)
+        clean_bank = model.memory_bank
         threshold = (1 + cal["margin"]) * float(model.predict(calibration).scores.max())
         for key, pending in tasks:
             model.shift = Corruption(key[2], key[3])
             reset_device_peak(device)
-            model.set_memory_bank(bank)
+            # Plain shifts share one bank. Restore it after an augmented draw.
+            if model.memory_bank is not clean_bank:
+                model.memory_bank = clean_bank
             if pending == [(0, -1)]:
                 record(out, (*key, 0, -1), model, model.predict(test), meta, threshold)
                 continue
@@ -194,6 +214,9 @@ def main(argv=None):
                     samples,
                 )
             del shifted, data
+        model.memory_bank = None
+        model.crops = None
+        del bank, clean_bank
 
 
 if __name__ == "__main__":
