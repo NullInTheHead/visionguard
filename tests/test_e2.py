@@ -79,7 +79,10 @@ def _load_script(name):
 def test_run_e2_end_to_end(two_products, tmp_path, monkeypatch):
     monkeypatch.chdir(REPO)
     out = tmp_path / "e2"
-    args = ["--root", str(two_products), "--categories", "screw", "--bank-categories", "tile",
+    config = tmp_path / "e2.yaml"
+    config.write_text(f"extends: {REPO / 'configs/e2.yaml'}\ncache_dir: {tmp_path / 'cache'}\n")
+    args = ["--config", str(config), "--root", str(two_products),
+            "--categories", "screw", "--bank-categories", "tile",
             "--backbone", "toy", "--no-pretrained", "--out", str(out), "--ks", "1", "2",
             "--seeds", "0", "1", "--no-cache"]  # fmt: skip
     assert _load_script("run_e2").main(args) == 0
@@ -94,7 +97,7 @@ def test_run_e2_end_to_end(two_products, tmp_path, monkeypatch):
     scores = pd.read_csv(out / "scores" / "toy_screw.csv")
     assert len(scores) == 5 * 4  # 5 banks x 4 test images
     assert (out / "recovery_toy_image_auroc.png").is_file()
-    assert not (REPO / "cache").exists()  # --no-cache writes nothing
+    assert not (tmp_path / "cache").exists()  # --no-cache writes nothing
 
 
 def test_run_e2_refuses_a_held_out_bank_source(two_products, tmp_path, monkeypatch):
