@@ -65,6 +65,9 @@ def parse_args(argv):
         help="ViT layer sweep (protocol 12.1): two 0-based block indices, e.g. 2,5; results "
         "are labelled <backbone>_L2-5",
     )
+    p.add_argument(
+        "--size-bins", action="store_true", help="Evaluate the section 12 defect area bins"
+    )
     p.add_argument("--no-heatmaps", action="store_true")
     p.add_argument("--no-pretrained", action="store_true", help=argparse.SUPPRESS)  # tests
     return p.parse_args(argv)
@@ -181,6 +184,14 @@ def main(argv: list[str] | None = None) -> int:
         upsert_rows(
             out / "metrics.csv", [row], key=["backbone", "category", "calibration_fraction"]
         )
+        if args.size_bins:
+            from visionguard.data import load_mask_full
+            from visionguard.size_bins import by_size
+
+            areas = {s.id: load_mask_full(s).mean() for s in test if s.label}
+            bins = by_size(pred.ids, pred.labels, pred.scores, areas, pred.masks, pred.maps)
+            (out / "sizes").mkdir(exist_ok=True)
+            pd.DataFrame(bins).to_csv(out / "sizes" / f"{tag}.csv", index=False)
         if not args.no_heatmaps:
             heatmap_grid(
                 test,
