@@ -46,3 +46,17 @@ wrn50,wood,dev,large,20,19,0.9921052631578947
 wrn50,zipper,dev,small,16,32,0.986328125
 wrn50,zipper,dev,medium,96,32,0.9977213541666666
 wrn50,zipper,dev,large,7,32,1.0
+dinov2,carpet,held_out,small,37,28,0.9855212355212356
+dinov2,carpet,held_out,medium,41,28,1.0
+dinov2,carpet,held_out,large,11,28,1.0
+dinov2,grid,held_out,small,39,21,0.9975579975579976
+dinov2,grid,held_out,medium,18,21,1.0
+dinov2,hazelnut,held_out,small,18,40,1.0
+dinov2,hazelnut,held_out,medium,43,40,1.0
+dinov2,hazelnut,held_out,large,9,40,1.0
+dinov2,screw,held_out,tiny,4,41,0.9329268292682927
+dinov2,screw,held_out,small,114,41,0.85066324347454
+dinov2,screw,held_out,medium,1,41,1.0
+dinov2,transistor,held_out,small,6,60,1.0
+dinov2,transistor,held_out,medium,21,60,0.9928571428571429
+dinov2,transistor,held_out,large,13,60,1.0
