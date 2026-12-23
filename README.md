@@ -2,6 +2,13 @@
 
 [![ci](https://github.com/NullInTheHead/visionguard/actions/workflows/ci.yml/badge.svg)](https://github.com/NullInTheHead/visionguard/actions/workflows/ci.yml)
 
+[**Try VisionGuard on Hugging Face**](https://huggingface.co/spaces/NullInTheHead/visionguard)
+· [Run locally with your own images](#local-inspection-bench)
+
+The browser preview uses 52 precomputed examples from 13 products. Choose **Show a miss**
+or **Show a false alarm** and adjust the threshold to see how the decision changes across
+the selected product’s full test set.
+
 **Industrial anomaly detection under distribution shift.** Under which kinds of shift does a
 pretrained-feature detector keep working, and how few reference images does it need to
 recover on a product it has never seen?
