@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as _dt
 import platform
 import subprocess
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -96,7 +97,14 @@ def upsert_rows(path: str | Path, rows: Sequence[dict], key: Sequence[str]) -> p
             old = old[~old_keys.isin(set(merged_keys))]
         new = pd.concat([old, new], ignore_index=True)
     path.parent.mkdir(parents=True, exist_ok=True)
-    new.to_csv(path, index=False)
+    # A forced stop during a long sweep must leave the previous checkpoint intact.
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        temporary = Path(f.name)
+    try:
+        new.to_csv(temporary, index=False)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
     return new
 
 

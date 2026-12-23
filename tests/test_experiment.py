@@ -177,3 +177,21 @@ def test_run_e1_layers_only_for_vit_on_dev(fake_mvtec, tmp_path, monkeypatch):
                                "--categories", "tile"]) == 2  # fmt: skip
     assert run_e1.main(base + ["--backbone", "dinov2", "--layers", "7,3",
                                "--categories", "tile"]) == 2  # fmt: skip
+
+
+def test_interrupted_csv_write_keeps_last_checkpoint(tmp_path, monkeypatch):
+    from visionguard.experiment import upsert_rows
+
+    path = tmp_path / "metrics.csv"
+    upsert_rows(path, [{"name": "A", "value": 2}], key=["name"])
+    before = path.read_bytes()
+
+    def fail(self, target, **kwargs):
+        target.write_bytes(b"partial")
+        raise OSError("interrupted")
+
+    monkeypatch.setattr(pd.DataFrame, "to_csv", fail)
+    with pytest.raises(OSError, match="interrupted"):
+        upsert_rows(path, [{"name": "B", "value": 4}], key=["name"])
+    assert path.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [path]
