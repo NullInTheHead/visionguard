@@ -1,0 +1,11 @@
+# Acquisition shift. Clean reference bank and clean calibration, shifted test images.
+extends: e1.yaml
+experiment: e3
+output: results/e3
+categories: all
+corruptions: [brightness, contrast, blur, noise, jpeg]
+severities: [1, 2, 3, 4, 5]
+recovery:
+  corruptions: [brightness, blur]
+  severity: 3
+  ks: [1, 4, 8]
