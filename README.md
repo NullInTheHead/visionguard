@@ -389,6 +389,54 @@ python scripts/deployment_calibration.py --config configs/e1_visa.yaml \
     --scores results/visa/e1/scores --out results/visa/thresholds
 ```
 
+## Comparing backbones and acquisition shifts
+
+Use the [development sweep](results/vit_sweep/metrics.csv) to select feature layers
+before opening held-out results. Each candidate needs all ten development products.
+The selection criterion averages image AUROC and AU-PRO and prefers the shallower
+pair within 0.002 of the best score. The sweep resumes completed pairs.
+
+```bash
+python scripts/vit_layer_sweep.py
+selection=results/vit_sweep/selection.csv
+for model in dinov2 clip vit_sup; do
+  python scripts/run_e1.py --backbone "$model" --selection "$selection" --allow-held-out \
+    --categories carpet grid hazelnut screw transistor --no-heatmaps --batch-size 2
+  python scripts/run_e2.py --backbone "$model" --selection "$selection" --batch-size 2
+done
+python scripts/compare_backbones.py
+```
+
+[Recovery plots and tables](results/comparison/) use complete evaluation sets.
+A missing curve means the required runs are incomplete. Rerun the comparison script
+after adding rows.
+
+E3 keeps clean references and calibration while changing the test image. Start with
+one development product. The full run includes held-out categories. Repeat with
+`--backbone dinov2 --selection results/vit_sweep/selection.csv` for a selected ViT.
+See [the experiment settings](configs/e3.yaml) for the five shifts and recovery subset.
+
+```bash
+python scripts/run_e3.py --categories toothbrush --batch-size 4
+python scripts/run_e3.py --allow-held-out --batch-size 4
+python scripts/run_e3.py --allow-held-out --recovery --batch-size 4
+python scripts/compare_backbones.py
+```
+
+### Scoring cost and error analysis
+
+```bash
+python scripts/benchmark_coresets.py --categories toothbrush bottle --devices cpu mps
+python scripts/audit_failures.py
+```
+
+On a CPU-only machine use `--devices cpu`. The benchmark compares 1%, 10% and
+25% banks in separate processes at batch size one. Peak process memory includes
+loading the model. On Apple Silicon the reported MPS allocation is a snapshot.
+The [failure inventory](results/failures/errors.csv) uses the frozen threshold
+and rule-based groups. See [paired examples](results/failures/examples.png) to
+inspect the crop and defect mask for each group.
+
 ## Repository layout
 
 ```
