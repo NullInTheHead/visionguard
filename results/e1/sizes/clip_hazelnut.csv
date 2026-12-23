@@ -1,0 +1,4 @@
+size,n_defects,n_normal,image_auroc,visible_masks,au_pro
+small,18,40,1.0,18,0.9901384000359394
+medium,43,40,1.0,43,0.9376830109587259
+large,9,40,1.0,9,0.9762320906679186

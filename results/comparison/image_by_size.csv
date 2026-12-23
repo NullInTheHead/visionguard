@@ -60,3 +60,17 @@ dinov2,screw,held_out,medium,1,41,1.0
 dinov2,transistor,held_out,small,6,60,1.0
 dinov2,transistor,held_out,medium,21,60,0.9928571428571429
 dinov2,transistor,held_out,large,13,60,1.0
+clip,carpet,held_out,small,37,28,0.9884169884169884
+clip,carpet,held_out,medium,41,28,1.0
+clip,carpet,held_out,large,11,28,1.0
+clip,grid,held_out,small,39,21,0.9413919413919414
+clip,grid,held_out,medium,18,21,0.9656084656084656
+clip,hazelnut,held_out,small,18,40,1.0
+clip,hazelnut,held_out,medium,43,40,1.0
+clip,hazelnut,held_out,large,9,40,1.0
+clip,screw,held_out,tiny,4,41,0.8841463414634146
+clip,screw,held_out,small,114,41,0.8572956782199401
+clip,screw,held_out,medium,1,41,1.0
+clip,transistor,held_out,small,6,60,0.9777777777777777
+clip,transistor,held_out,medium,21,60,0.9650793650793651
+clip,transistor,held_out,large,13,60,0.9974358974358973
