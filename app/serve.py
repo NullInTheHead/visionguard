@@ -92,6 +92,23 @@ def unpack(body, lengths):
     return body[offset:], references
 
 
+class ReferenceOverlap(ValueError):
+    """A four-shot reference repeats another crop or the query."""
+
+
+def check_references(query, references):
+    """Check the pixels seen by the model, even for differently encoded uploads."""
+    if len(references) != 4:
+        raise ValueError("Four normal reference images are required.")
+    seen = {query.transpose(2, 0, 1).tobytes()}
+    for sample in references:
+        with Image.open(sample.path) as image:
+            crop = Preprocess().image(image).tobytes()
+        if crop in seen:
+            raise ReferenceOverlap("Choose four distinct references and a separate query.")
+        seen.add(crop)
+
+
 def inspect(category, case, raw, references=()):
     if category not in CATEGORIES:
         raise ValueError("Unknown category")
@@ -111,6 +128,7 @@ def inspect(category, case, raw, references=()):
                 Sample(category, "train", "good", write_image(blob, Path(tmp) / f"ref{i}.png"))
                 for i, blob in enumerate(references)
             ]
+            check_references(pixels, normal)
             model = PatchCore(extractor(), batch_size=1)
             model.set_memory_bank(model.embed_samples(normal))
         else:
@@ -153,6 +171,8 @@ class Handler(BaseHTTPRequestHandler):
                 *unpack(self.rfile.read(size), self.headers.get("Reference-Sizes")),
             )
             self.reply(json.dumps(result).encode())
+        except ReferenceOverlap as error:
+            self.reply(json.dumps({"error": str(error)}).encode(), status=422)
         except FileNotFoundError:
             self.reply(b'{"error":"Install MVTec AD locally to score images."}', status=422)
         except (OSError, ValueError, RuntimeError, Image.DecompressionBombError) as error:
