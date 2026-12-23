@@ -1,0 +1,271 @@
+id,label,defect_type,score,threshold,category,role,relative_score,area_frac,crop_retention,group
+cable/test/missing_wire/000,1,missing_wire,1.7414743,1.99255,cable,dev,0.8739927730797219,0.023795127868652344,1.0,Configuration error
+cable/test/cable_swap/003,1,cable_swap,1.7563378,1.99255,cable,dev,0.881452309854207,0.056326866149902344,1.0,Configuration error
+cable/test/cable_swap/000,1,cable_swap,1.7617835,1.99255,cable,dev,0.8841853403929637,0.06402301788330078,1.0,Configuration error
+cable/test/cable_swap/006,1,cable_swap,1.7641157,1.99255,cable,dev,0.8853558003563273,0.06474876403808594,1.0,Configuration error
+cable/test/cable_swap/011,1,cable_swap,1.7777675,1.99255,cable,dev,0.8922072219015833,0.049549102783203125,1.0,Configuration error
+transistor/test/misplaced/003,1,misplaced,1.5728382,1.75539,transistor,held_out,0.8960049903440261,0.37734127044677734,1.0,Configuration error
+transistor/test/misplaced/002,1,misplaced,1.604412,1.75539,transistor,held_out,0.913991762514313,0.3792724609375,1.0,Configuration error
+cable/test/cable_swap/007,1,cable_swap,1.834621,1.99255,cable,dev,0.9207402574590349,0.060753822326660156,1.0,Configuration error
+cable/test/cable_swap/004,1,cable_swap,1.88158,1.99255,cable,dev,0.9443075456073875,0.052486419677734375,1.0,Configuration error
+cable/test/cable_swap/008,1,cable_swap,1.8871106,1.99255,cable,dev,0.947083184863617,0.058829307556152344,1.0,Configuration error
+cable/test/cable_swap/009,1,cable_swap,1.9061629,1.99255,cable,dev,0.9566449524478683,0.05551433563232422,1.0,Configuration error
+transistor/test/misplaced/000,1,misplaced,1.683118,1.75539,transistor,held_out,0.9588285224366094,0.40343666076660156,1.0,Configuration error
+cable/test/cable_swap/001,1,cable_swap,1.9110929,1.99255,cable,dev,0.959119168904168,0.05866432189941406,1.0,Configuration error
+cable/test/cable_swap/010,1,cable_swap,1.9369794,1.99255,cable,dev,0.9721108127775966,0.05769920349121094,1.0,Configuration error
+cable/test/cable_swap/002,1,cable_swap,1.9420452,1.99255,cable,dev,0.9746531831070738,0.054457664489746094,1.0,Configuration error
+carpet/test/good/006,0,good,1.3839774,1.27521,carpet,held_out,1.0852937163290752,,,False rejection
+zipper/test/good/022,0,good,1.2100677,1.14754,zipper,dev,1.0544884709901179,,,False rejection
+carpet/test/good/009,0,good,1.3064125,1.27521,carpet,held_out,1.0244685189106109,,,False rejection
+carpet/test/good/014,0,good,1.2986143,1.27521,carpet,held_out,1.01835329083053,,,False rejection
+carpet/test/good/013,0,good,1.281154,1.27521,carpet,held_out,1.0046611930583982,,,False rejection
+grid/test/glue/008,1,glue,1.0092871,1.47915,grid,held_out,0.6823426292127236,0.0022735595703125,0.0,Majority outside crop
+tile/test/gray_stroke/012,1,gray_stroke,1.2918925,1.72887,tile,dev,0.7472467565519676,0.02576530612244898,0.09537953795379538,Majority outside crop
+tile/test/gray_stroke/002,1,gray_stroke,1.331288,1.72887,tile,dev,0.7700336057656157,0.02444019274376417,0.2677877645694404,Majority outside crop
+screw/test/manipulated_front/002,1,manipulated_front,1.3315746,1.33483,screw,held_out,0.9975611875669561,0.00240325927734375,0.44761904761904764,Majority outside crop
+capsule/test/faulty_imprint/019,1,faulty_imprint,1.0689191,1.28866,capsule,dev,0.8294810888830259,0.001627,1.0,Marking or colour
+pill/test/color/002,1,color,1.323435,1.59339,pill,dev,0.8305782011936813,0.005471875,1.0,Marking or colour
+capsule/test/faulty_imprint/018,1,faulty_imprint,1.0845578,1.28866,capsule,dev,0.8416167181413252,0.002149,1.0,Marking or colour
+pill/test/color/010,1,color,1.3658466,1.59339,pill,dev,0.8571954135522376,0.0014,1.0,Marking or colour
+capsule/test/faulty_imprint/015,1,faulty_imprint,1.1230408,1.28866,capsule,dev,0.8714795213632767,0.002001,1.0,Marking or colour
+pill/test/contamination/009,1,contamination,1.4301643,1.59339,pill,dev,0.897560735287657,0.008459375,1.0,Marking or colour
+pill/test/faulty_imprint/003,1,faulty_imprint,1.4387397,1.59339,pill,dev,0.9029425940918419,0.0147453125,1.0,Marking or colour
+capsule/test/faulty_imprint/017,1,faulty_imprint,1.1640519,1.28866,capsule,dev,0.9033041298713393,0.00328,1.0,Marking or colour
+capsule/test/faulty_imprint/003,1,faulty_imprint,1.164433,1.28866,capsule,dev,0.903599863424022,0.001992,1.0,Marking or colour
+capsule/test/faulty_imprint/011,1,faulty_imprint,1.1647078,1.28866,capsule,dev,0.9038131081899027,0.001417,1.0,Marking or colour
+pill/test/faulty_imprint/004,1,faulty_imprint,1.4456506,1.59339,pill,dev,0.9072798247761062,0.02135625,1.0,Marking or colour
+pill/test/contamination/020,1,contamination,1.4512893,1.59339,pill,dev,0.9108186319733398,0.0126765625,0.9842228522124985,Marking or colour
+pill/test/contamination/005,1,contamination,1.4564053,1.59339,pill,dev,0.9140293964440594,0.0070296875,1.0,Marking or colour
+pill/test/faulty_imprint/014,1,faulty_imprint,1.4657668,1.59339,pill,dev,0.9199046059031373,0.013428125,1.0,Marking or colour
+pill/test/faulty_imprint/002,1,faulty_imprint,1.4800292,1.59339,pill,dev,0.9288555846340192,0.01455,1.0,Marking or colour
+pill/test/faulty_imprint/012,1,faulty_imprint,1.4835027,1.59339,pill,dev,0.9310355280251539,0.0114140625,1.0,Marking or colour
+pill/test/faulty_imprint/000,1,faulty_imprint,1.4900018,1.59339,pill,dev,0.9351143160180495,0.0088875,1.0,Marking or colour
+pill/test/contamination/019,1,contamination,1.495857,1.59339,pill,dev,0.9387889970440382,0.0081734375,1.0,Marking or colour
+pill/test/color/005,1,color,1.4975721,1.59339,pill,dev,0.9398653813567299,0.007359375,1.0,Marking or colour
+pill/test/faulty_imprint/005,1,faulty_imprint,1.5022633,1.59339,pill,dev,0.9428095444304282,0.04484375,1.0,Marking or colour
+pill/test/faulty_imprint/013,1,faulty_imprint,1.5042689,1.59339,pill,dev,0.9440682444348213,0.022925,1.0,Marking or colour
+pill/test/faulty_imprint/017,1,faulty_imprint,1.5081695,1.59339,pill,dev,0.9465162326862852,0.03263125,1.0,Marking or colour
+pill/test/contamination/008,1,contamination,1.5083263,1.59339,pill,dev,0.9466146392283119,0.0048890625,1.0,Marking or colour
+pill/test/contamination/000,1,contamination,1.5138848,1.59339,pill,dev,0.9501031134875956,0.00725625,1.0,Marking or colour
+pill/test/faulty_imprint/001,1,faulty_imprint,1.5158784,1.59339,pill,dev,0.9513542823790786,0.0078265625,1.0,Marking or colour
+pill/test/contamination/004,1,contamination,1.5192131,1.59339,pill,dev,0.9534471158975517,0.007296875,1.0,Marking or colour
+pill/test/color/024,1,color,1.5295479,1.59339,pill,dev,0.9599331613729218,0.0013359375,1.0,Marking or colour
+metal_nut/test/color/004,1,color,1.713633,1.7815,metal_nut,dev,0.9619045747965197,0.004514285714285715,1.0,Marking or colour
+pill/test/faulty_imprint/015,1,faulty_imprint,1.5336473,1.59339,pill,dev,0.9625059150615981,0.01980625,1.0,Marking or colour
+pill/test/faulty_imprint/016,1,faulty_imprint,1.5339965,1.59339,pill,dev,0.9627250704472853,0.04123125,1.0,Marking or colour
+pill/test/contamination/010,1,contamination,1.5350213,1.59339,pill,dev,0.9633682274898172,0.0206390625,1.0,Marking or colour
+pill/test/faulty_imprint/011,1,faulty_imprint,1.5403928,1.59339,pill,dev,0.9667393419062501,0.0549671875,1.0,Marking or colour
+pill/test/faulty_imprint/007,1,faulty_imprint,1.5413313,1.59339,pill,dev,0.9673283376951028,0.0602125,1.0,Marking or colour
+pill/test/color/018,1,color,1.5427126,1.59339,pill,dev,0.9681952315503423,0.001821875,1.0,Marking or colour
+capsule/test/faulty_imprint/001,1,faulty_imprint,1.2481073,1.28866,capsule,dev,0.9685311098350226,0.002289,1.0,Marking or colour
+pill/test/contamination/013,1,contamination,1.5565875,1.59339,pill,dev,0.9769030180934988,0.00756875,1.0,Marking or colour
+capsule/test/faulty_imprint/012,1,faulty_imprint,1.261101,1.28866,capsule,dev,0.978614219421725,0.006467,1.0,Marking or colour
+pill/test/faulty_imprint/009,1,faulty_imprint,1.5615028,1.59339,pill,dev,0.979987824700795,0.0155390625,1.0,Marking or colour
+pill/test/faulty_imprint/008,1,faulty_imprint,1.5845877,1.59339,pill,dev,0.9944757404025379,0.0305171875,1.0,Marking or colour
+pill/test/faulty_imprint/006,1,faulty_imprint,1.5916013,1.59339,pill,dev,0.9988774248614588,0.026034375,1.0,Marking or colour
+zipper/test/fabric_interior/007,1,fabric_interior,0.9604498,1.14754,zipper,dev,0.8369641145406697,0.0015916824340820312,1.0,Other object defect
+transistor/test/bent_lead/001,1,bent_lead,1.5369072,1.75539,transistor,held_out,0.8755360347273256,0.0022373199462890625,1.0,Other object defect
+zipper/test/squeezed_teeth/008,1,squeezed_teeth,1.0108922,1.14754,zipper,dev,0.880921100789515,0.015080451965332031,1.0,Other object defect
+toothbrush/test/defective/018,1,defective,1.2583433,1.34541,toothbrush,dev,0.9352861209594101,0.003002166748046875,1.0,Other object defect
+pill/test/combined/006,1,combined,1.4943942,1.59339,pill,dev,0.9378709543802835,0.04003125,1.0,Other object defect
+zipper/test/broken_teeth/016,1,broken_teeth,1.087359,1.14754,zipper,dev,0.9475565121912961,0.009981155395507812,0.8694821326199121,Other object defect
+pill/test/combined/015,1,combined,1.5233235,1.59339,pill,dev,0.9560267731063958,0.0586453125,1.0,Other object defect
+pill/test/combined/007,1,combined,1.5285944,1.59339,pill,dev,0.9593347516929314,0.01365625,1.0,Other object defect
+transistor/test/bent_lead/003,1,bent_lead,1.699664,1.75539,transistor,held_out,0.9682543480366187,0.009209632873535156,1.0,Other object defect
+zipper/test/squeezed_teeth/009,1,squeezed_teeth,1.1215978,1.14754,zipper,dev,0.977393206337034,0.014530181884765625,1.0,Other object defect
+metal_nut/test/bent/007,1,bent,1.749202,1.7815,metal_nut,dev,0.9818703339882121,0.007057142857142857,1.0,Other object defect
+zipper/test/squeezed_teeth/004,1,squeezed_teeth,1.127546,1.14754,zipper,dev,0.9825766422085505,0.008189201354980469,1.0,Other object defect
+pill/test/combined/001,1,combined,1.5828453,1.59339,pill,dev,0.9933822228079754,0.02861875,1.0,Other object defect
+transistor/test/damaged_case/002,1,damaged_case,1.746689,1.75539,transistor,held_out,0.9950432667384456,0.0063343048095703125,1.0,Other object defect
+hazelnut/test/hole/016,1,hole,1.9518185,1.9582,hazelnut,held_out,0.9967411398222857,0.029346466064453125,1.0,Other object defect
+capsule/test/scratch/017,1,scratch,0.8357544,1.28866,capsule,dev,0.6485453106327503,0.004649,1.0,Surface damage
+capsule/test/scratch/005,1,scratch,0.84530115,1.28866,capsule,dev,0.655953587447426,0.002965,1.0,Surface damage
+capsule/test/poke/010,1,poke,0.9877589,1.28866,capsule,dev,0.7665007837598746,0.00196,1.0,Surface damage
+pill/test/crack/001,1,crack,1.2609866,1.59339,pill,dev,0.79138603857185,0.0042046875,1.0,Surface damage
+capsule/test/scratch/009,1,scratch,1.030554,1.28866,capsule,dev,0.7997097760464359,0.009587,1.0,Surface damage
+pill/test/crack/013,1,crack,1.2778467,1.59339,pill,dev,0.8019673149699696,0.0028703125,1.0,Surface damage
+pill/test/crack/024,1,crack,1.3007658,1.59339,pill,dev,0.816351175795003,0.0060703125,1.0,Surface damage
+capsule/test/scratch/002,1,scratch,1.0638055,1.28866,capsule,dev,0.8255129359179303,0.005762,1.0,Surface damage
+pill/test/crack/014,1,crack,1.3182755,1.59339,pill,dev,0.8273401364386621,0.00328125,1.0,Surface damage
+capsule/test/scratch/021,1,scratch,1.0684419,1.28866,capsule,dev,0.829110781742275,0.004301,1.0,Surface damage
+capsule/test/scratch/012,1,scratch,1.0849919,1.28866,capsule,dev,0.8419535796874272,0.004424,1.0,Surface damage
+pill/test/crack/016,1,crack,1.3476918,1.59339,pill,dev,0.8458015928303805,0.0032671875,1.0,Surface damage
+pill/test/crack/003,1,crack,1.3548272,1.59339,pill,dev,0.85027971808534,0.003015625,1.0,Surface damage
+pill/test/scratch/022,1,scratch,1.3712814,1.59339,pill,dev,0.8606062545892719,0.00689375,1.0,Surface damage
+capsule/test/scratch/003,1,scratch,1.1128163,1.28866,capsule,dev,0.8635453106327503,0.008001,1.0,Surface damage
+capsule/test/scratch/013,1,scratch,1.1162763,1.28866,capsule,dev,0.8662302702031568,0.00309,1.0,Surface damage
+capsule/test/scratch/001,1,scratch,1.119285,1.28866,capsule,dev,0.8685650210295968,0.006448,1.0,Surface damage
+pill/test/crack/015,1,crack,1.3895282,1.59339,pill,dev,0.8720578138434406,0.0036484375,1.0,Surface damage
+capsule/test/scratch/000,1,scratch,1.1251085,1.28866,capsule,dev,0.8730840563065511,0.00326,1.0,Surface damage
+metal_nut/test/scratch/022,1,scratch,1.5566354,1.7815,metal_nut,dev,0.8737779399382543,0.07371632653061225,0.9941585227430026,Surface damage
+pill/test/crack/008,1,crack,1.3949476,1.59339,pill,dev,0.8754589899522401,0.0104921875,1.0,Surface damage
+pill/test/scratch/005,1,scratch,1.3992541,1.59339,pill,dev,0.8781617180978919,0.004728125,1.0,Surface damage
+capsule/test/poke/002,1,poke,1.1375006,1.28866,capsule,dev,0.8827003243679482,0.001577,1.0,Surface damage
+screw/test/scratch_head/009,1,scratch_head,1.1862819,1.33483,screw,held_out,0.888713843710435,0.0031261444091796875,1.0,Surface damage
+screw/test/scratch_head/003,1,scratch_head,1.1907532,1.33483,screw,held_out,0.8920635586554094,0.0016603469848632812,1.0,Surface damage
+pill/test/crack/010,1,crack,1.4229538,1.59339,pill,dev,0.8930354778177344,0.0198046875,1.0,Surface damage
+pill/test/scratch/023,1,scratch,1.4277116,1.59339,pill,dev,0.8960214385680844,0.0234953125,1.0,Surface damage
+pill/test/crack/020,1,crack,1.4342209,1.59339,pill,dev,0.9001066280069536,0.0064765625,1.0,Surface damage
+cable/test/poke_insulation/003,1,poke_insulation,1.7980051,1.99255,cable,dev,0.9023638553612204,0.01275634765625,1.0,Surface damage
+screw/test/scratch_head/005,1,scratch_head,1.2060543,1.33483,screw,held_out,0.9035265164852453,0.0012922286987304688,1.0,Surface damage
+capsule/test/scratch/004,1,scratch,1.1663777,1.28866,capsule,dev,0.905108950382568,0.010398,1.0,Surface damage
+capsule/test/poke/006,1,poke,1.1699258,1.28866,capsule,dev,0.9078622755420359,0.001607,1.0,Surface damage
+pill/test/crack/000,1,crack,1.4482087,1.59339,pill,dev,0.9088852697707402,0.0102046875,1.0,Surface damage
+capsule/test/crack/016,1,crack,1.1730281,1.28866,capsule,dev,0.9102696599568545,0.001993,1.0,Surface damage
+cable/test/poke_insulation/002,1,poke_insulation,1.8143039,1.99255,cable,dev,0.9105437253770294,0.0014362335205078125,1.0,Surface damage
+capsule/test/scratch/006,1,scratch,1.1777135,1.28866,capsule,dev,0.9139055297751154,0.008496,1.0,Surface damage
+metal_nut/test/scratch/020,1,scratch,1.6338724,1.7815,metal_nut,dev,0.9171329778276732,0.033987755102040815,1.0,Surface damage
+hazelnut/test/cut/006,1,cut,1.8058388,1.9582,hazelnut,held_out,0.9221932386885916,0.010234832763671875,1.0,Surface damage
+pill/test/crack/025,1,crack,1.4723839,1.59339,pill,dev,0.9240574498396501,0.0018828125,1.0,Surface damage
+capsule/test/crack/000,1,crack,1.1914368,1.28866,capsule,dev,0.9245548088712306,0.002494,1.0,Surface damage
+capsule/test/scratch/015,1,scratch,1.192265,1.28866,capsule,dev,0.9251974919684013,0.012196,1.0,Surface damage
+cable/test/poke_insulation/004,1,poke_insulation,1.8474392,1.99255,cable,dev,0.9271733206193069,0.03011035919189453,1.0,Surface damage
+pill/test/scratch/001,1,scratch,1.4783807,1.59339,pill,dev,0.9278209979979791,0.00410625,1.0,Surface damage
+screw/test/scratch_head/014,1,scratch_head,1.2385814,1.33483,screw,held_out,0.9278944884367297,0.002277374267578125,1.0,Surface damage
+screw/test/scratch_head/022,1,scratch_head,1.2398063,1.33483,screw,held_out,0.9288121333802806,0.0013370513916015625,1.0,Surface damage
+cable/test/cut_inner_insulation/002,1,cut_inner_insulation,1.8530657,1.99255,cable,dev,0.9299970891571102,0.025681495666503906,1.0,Surface damage
+pill/test/scratch/004,1,scratch,1.4834627,1.59339,pill,dev,0.9310104243154532,0.03608125,1.0,Surface damage
+cable/test/cut_inner_insulation/008,1,cut_inner_insulation,1.8568276,1.99255,cable,dev,0.9318850718928006,0.025048255920410156,1.0,Surface damage
+metal_nut/test/scratch/021,1,scratch,1.6631402,1.7815,metal_nut,dev,0.9335617176536626,0.06932448979591836,1.0,Surface damage
+screw/test/scratch_head/008,1,scratch_head,1.2502165,1.33483,screw,held_out,0.9366110291198131,0.0028696060180664062,1.0,Surface damage
+capsule/test/poke/009,1,poke,1.2110912,1.28866,capsule,dev,0.9398066208309408,0.002253,1.0,Surface damage
+pill/test/crack/019,1,crack,1.5019183,1.59339,pill,dev,0.9425930249342597,0.0113703125,1.0,Surface damage
+cable/test/cut_inner_insulation/006,1,cut_inner_insulation,1.8888834,1.99255,cable,dev,0.9479728990489574,0.018858909606933594,1.0,Surface damage
+screw/test/scratch_head/017,1,scratch_head,1.2678012,1.33483,screw,held_out,0.9497847665994922,0.0023946762084960938,1.0,Surface damage
+pill/test/crack/002,1,crack,1.5136709,1.59339,pill,dev,0.949968871399971,0.009909375,1.0,Surface damage
+screw/test/scratch_head/002,1,scratch_head,1.2681401,1.33483,screw,held_out,0.9500386566079577,0.002872467041015625,1.0,Surface damage
+screw/test/scratch_neck/005,1,scratch_neck,1.2688173,1.33483,screw,held_out,0.9505459871294473,0.0020456314086914062,1.0,Surface damage
+pill/test/scratch/007,1,scratch,1.5208681,1.59339,pill,dev,0.9544857818864182,0.0378125,1.0,Surface damage
+metal_nut/test/scratch/000,1,scratch,1.7049093,1.7815,metal_nut,dev,0.9570077462812236,0.018983673469387754,1.0,Surface damage
+hazelnut/test/cut/001,1,cut,1.8744051,1.9582,hazelnut,held_out,0.9572082014094576,0.015628814697265625,1.0,Surface damage
+capsule/test/poke/015,1,poke,1.2340745,1.28866,capsule,dev,0.9576416587773346,0.004295,1.0,Surface damage
+hazelnut/test/cut/014,1,cut,1.8761611,1.9582,hazelnut,held_out,0.9581049433152896,0.005859375,1.0,Surface damage
+capsule/test/crack/008,1,crack,1.2379262,1.28866,capsule,dev,0.9606305774991076,0.00275,1.0,Surface damage
+pill/test/scratch/006,1,scratch,1.5321765,1.59339,pill,dev,0.9615828516559034,0.0036921875,1.0,Surface damage
+capsule/test/poke/012,1,poke,1.2395259,1.28866,capsule,dev,0.961871944500489,0.002906,1.0,Surface damage
+hazelnut/test/crack/016,1,crack,1.8865162,1.9582,hazelnut,held_out,0.963393013992442,0.02891063690185547,1.0,Surface damage
+screw/test/scratch_head/006,1,scratch_head,1.2874751,1.33483,screw,held_out,0.9645236472060112,0.0024662017822265625,1.0,Surface damage
+pill/test/crack/022,1,crack,1.5378094,1.59339,pill,dev,0.9651180188152304,0.0069375,1.0,Surface damage
+pill/test/crack/006,1,crack,1.5396708,1.59339,pill,dev,0.9662862199461524,0.0030421875,1.0,Surface damage
+pill/test/crack/007,1,crack,1.5403214,1.59339,pill,dev,0.9666945317844344,0.0045203125,1.0,Surface damage
+cable/test/cut_outer_insulation/003,1,cut_outer_insulation,1.9295053,1.99255,cable,dev,0.9683597902185641,0.007340431213378906,1.0,Surface damage
+screw/test/scratch_head/004,1,scratch_head,1.295223,1.33483,screw,held_out,0.9703280567562911,0.0028429031372070312,1.0,Surface damage
+capsule/test/poke/003,1,poke,1.2516031,1.28866,capsule,dev,0.9712438502009841,0.001901,1.0,Surface damage
+transistor/test/cut_lead/008,1,cut_lead,1.7057469,1.75539,transistor,held_out,0.9717196178626972,0.019852638244628906,1.0,Surface damage
+pill/test/scratch/008,1,scratch,1.5495566,1.59339,pill,dev,0.9724904762801323,0.0574234375,1.0,Surface damage
+screw/test/scratch_neck/011,1,scratch_neck,1.2984449,1.33483,screw,held_out,0.9727417723605254,0.0015611648559570312,1.0,Surface damage
+pill/test/scratch/002,1,scratch,1.5554441,1.59339,pill,dev,0.9761854285517042,0.0326671875,1.0,Surface damage
+metal_nut/test/scratch/001,1,scratch,1.7398188,1.7815,metal_nut,dev,0.9766033118158856,0.0712,1.0,Surface damage
+cable/test/poke_insulation/006,1,poke_insulation,1.9578446,1.99255,cable,dev,0.9825824195126848,0.026454925537109375,1.0,Surface damage
+pill/test/scratch/003,1,scratch,1.5689814,1.59339,pill,dev,0.9846813397849866,0.006646875,1.0,Surface damage
+hazelnut/test/cut/000,1,cut,1.9318684,1.9582,hazelnut,held_out,0.9865531610662853,0.00397491455078125,1.0,Surface damage
+capsule/test/poke/020,1,poke,1.2743725,1.28866,capsule,dev,0.9889129017739358,0.002743,1.0,Surface damage
+metal_nut/test/scratch/003,1,scratch,1.7618886,1.7815,metal_nut,dev,0.9889916362615773,0.04400816326530612,1.0,Surface damage
+hazelnut/test/crack/003,1,crack,1.9430534,1.9582,hazelnut,held_out,0.9922650393218262,0.02158355712890625,1.0,Surface damage
+screw/test/scratch_head/021,1,scratch_head,1.325365,1.33483,screw,held_out,0.9929092094124345,0.0019702911376953125,1.0,Surface damage
+cable/test/poke_insulation/009,1,poke_insulation,1.9785684,1.99255,cable,dev,0.9929830619055983,0.03533649444580078,1.0,Surface damage
+screw/test/scratch_head/000,1,scratch_head,1.325772,1.33483,screw,held_out,0.9932141171534952,0.0026388168334960938,1.0,Surface damage
+screw/test/scratch_head/018,1,scratch_head,1.3278589,1.33483,screw,held_out,0.9947775372144768,0.0036678314208984375,1.0,Surface damage
+cable/test/cut_inner_insulation/000,1,cut_inner_insulation,1.9823865,1.99255,cable,dev,0.9948992497051516,0.03176307678222656,1.0,Surface damage
+screw/test/scratch_head/001,1,scratch_head,1.3323672,1.33483,screw,held_out,0.998154971045002,0.0028791427612304688,1.0,Surface damage
+pill/test/crack/009,1,crack,1.5931566,1.59339,pill,dev,0.9998535198538963,0.0140140625,1.0,Surface damage
+wood/test/scratch/001,1,scratch,1.3118073,1.76585,wood,dev,0.7428758388311578,0.008801460266113281,0.8711669736699534,Texture defect
+wood/test/hole/005,1,hole,1.45464,1.76585,wood,dev,0.8237619276835518,0.013927459716796875,0.8681867981374966,Texture defect
+wood/test/scratch/000,1,scratch,1.4597068,1.76585,wood,dev,0.8266312540702778,0.09984302520751953,0.9640186067836436,Texture defect
+tile/test/gray_stroke/003,1,gray_stroke,1.430117,1.72887,tile,dev,0.8271975336491466,0.05030612244897959,1.0,Texture defect
+grid/test/glue/006,1,glue,1.2388002,1.47915,grid,held_out,0.8375081634722645,0.0046138763427734375,1.0,Texture defect
+grid/test/glue/000,1,glue,1.259901,1.47915,grid,held_out,0.8517736537876482,0.005503654479980469,0.5688788771443424,Texture defect
+grid/test/thread/003,1,thread,1.2678547,1.47915,grid,held_out,0.8571508636717033,0.01749897003173828,0.893073191999564,Texture defect
+carpet/test/metal_contamination/000,1,metal_contamination,1.1085457,1.27521,carpet,held_out,0.8693044282902425,0.0016498565673828125,1.0,Texture defect
+tile/test/gray_stroke/005,1,gray_stroke,1.5046061,1.72887,tile,dev,0.8702829593896592,0.04265731292517007,1.0,Texture defect
+wood/test/scratch/006,1,scratch,1.5397732,1.76585,wood,dev,0.871972817623241,0.41269493103027344,0.7011198358375198,Texture defect
+tile/test/rough/002,1,rough,1.509289,1.72887,tile,dev,0.8729916072347835,0.12364937641723356,1.0,Texture defect
+tile/test/rough/005,1,rough,1.5248907,1.72887,tile,dev,0.8820158253657013,0.09319586167800453,0.5095728341367721,Texture defect
+carpet/test/thread/018,1,thread,1.12807,1.27521,carpet,held_out,0.8846150830059363,0.004004478454589844,1.0,Texture defect
+wood/test/hole/006,1,hole,1.5637251,1.76585,wood,dev,0.8855367669960643,0.0026273727416992188,1.0,Texture defect
+tile/test/gray_stroke/015,1,gray_stroke,1.5363512,1.72887,tile,dev,0.8886447216968308,0.01804421768707483,0.6295161797046811,Texture defect
+tile/test/rough/012,1,rough,1.5390846,1.72887,tile,dev,0.8902257543944889,0.20875708616780045,0.7310097149335705,Texture defect
+grid/test/thread/002,1,thread,1.3251196,1.47915,grid,held_out,0.8958655984856168,0.015254020690917969,0.8260081275398562,Texture defect
+tile/test/gray_stroke/001,1,gray_stroke,1.5512235,1.72887,tile,dev,0.8972470457582121,0.040982142857142856,1.0,Texture defect
+tile/test/gray_stroke/010,1,gray_stroke,1.5524541,1.72887,tile,dev,0.897958840167277,0.062033730158730156,1.0,Texture defect
+tile/test/rough/003,1,rough,1.5542873,1.72887,tile,dev,0.8990191859422628,0.20638180272108844,0.9411631404379802,Texture defect
+tile/test/rough/006,1,rough,1.562739,1.72887,tile,dev,0.9039077547762412,0.08093820861678004,0.5401155664507091,Texture defect
+tile/test/gray_stroke/000,1,gray_stroke,1.5687661,1.72887,tile,dev,0.90739390468919,0.018181689342403627,1.0,Texture defect
+grid/test/metal_contamination/007,1,metal_contamination,1.3592919,1.47915,grid,held_out,0.9189682587972823,0.00188446044921875,1.0,Texture defect
+tile/test/rough/007,1,rough,1.5914419,1.72887,tile,dev,0.9205098706091263,0.11839710884353742,0.5290216779784777,Texture defect
+wood/test/scratch/018,1,scratch,1.633842,1.76585,wood,dev,0.9252439335164369,0.044722557067871094,0.7302484273376693,Texture defect
+tile/test/gray_stroke/014,1,gray_stroke,1.599693,1.72887,tile,dev,0.9252824098977945,0.07063208616780045,1.0,Texture defect
+wood/test/scratch/017,1,scratch,1.6353198,1.76585,wood,dev,0.9260808109409067,0.06163597106933594,0.9892000618907628,Texture defect
+tile/test/rough/000,1,rough,1.6013519,1.72887,tile,dev,0.9262419383759335,0.0408999433106576,1.0,Texture defect
+tile/test/gray_stroke/006,1,gray_stroke,1.6113383,1.72887,tile,dev,0.9320181968569066,0.0472859977324263,1.0,Texture defect
+grid/test/metal_contamination/009,1,metal_contamination,1.3852915,1.47915,grid,held_out,0.9365456512186052,0.004052162170410156,1.0,Texture defect
+grid/test/glue/007,1,glue,1.3894091,1.47915,grid,held_out,0.9393294121623905,0.004887580871582031,1.0,Texture defect
+grid/test/thread/008,1,thread,1.3915533,1.47915,grid,held_out,0.9407790284960957,0.03581523895263672,0.875116495806151,Texture defect
+grid/test/glue/001,1,glue,1.3916478,1.47915,grid,held_out,0.9408429165399048,0.004786491394042969,1.0,Texture defect
+tile/test/gray_stroke/009,1,gray_stroke,1.6335301,1.72887,tile,dev,0.9448542111321268,0.042230725623582765,0.8275723202899523,Texture defect
+tile/test/gray_stroke/004,1,gray_stroke,1.6371493,1.72887,tile,dev,0.946947601612614,0.049638605442176874,1.0,Texture defect
+tile/test/gray_stroke/008,1,gray_stroke,1.6372961,1.72887,tile,dev,0.9470325125660113,0.026138038548752834,0.7625657431003633,Texture defect
+wood/test/scratch/011,1,scratch,1.6984197,1.76585,wood,dev,0.9618142537588131,0.1222982406616211,0.6999352770997902,Texture defect
+tile/test/rough/010,1,rough,1.6654915,1.72887,tile,dev,0.9633410840606871,0.1214937641723356,0.8219559993467559,Texture defect
+tile/test/rough/014,1,rough,1.6656104,1.72887,tile,dev,0.963409857305639,0.13527777777777777,0.5087897582030759,Texture defect
+tile/test/rough/001,1,rough,1.6723341,1.72887,tile,dev,0.9672989293584828,0.09432539682539683,1.0,Texture defect
+grid/test/thread/007,1,thread,1.433544,1.47915,grid,held_out,0.9691674272386167,0.03232860565185547,0.8718251275848845,Texture defect
+grid/test/glue/003,1,glue,1.4397079,1.47915,grid,held_out,0.9733346178548491,0.0045719146728515625,0.8990404672507301,Texture defect
+carpet/test/thread/009,1,thread,1.248941,1.27521,carpet,held_out,0.9794002556441685,0.001964569091796875,1.0,Texture defect
+tile/test/gray_stroke/011,1,gray_stroke,1.6952943,1.72887,tile,dev,0.980579395790314,0.06947987528344671,0.683161652218256,Texture defect
+wood/test/scratch/012,1,scratch,1.7356033,1.76585,wood,dev,0.9828713084350313,0.06969547271728516,1.0,Texture defect
+tile/test/gray_stroke/007,1,gray_stroke,1.6998291,1.72887,tile,dev,0.9832023807458051,0.05523809523809524,1.0,Texture defect
+tile/test/rough/008,1,rough,1.7003956,1.72887,tile,dev,0.9835300514208704,0.15498724489795918,0.6234694903940233,Texture defect
+wood/test/scratch/014,1,scratch,1.7419168,1.76585,wood,dev,0.9864466404281225,0.025414466857910156,1.0,Texture defect
+grid/test/metal_contamination/006,1,metal_contamination,1.4596102,1.47915,grid,held_out,0.9867898455193861,0.0029859542846679688,1.0,Texture defect
+tile/test/rough/011,1,rough,1.7065287,1.72887,tile,dev,0.987077513057662,0.10154903628117914,0.8400066989518932,Texture defect
+carpet/test/thread/015,1,thread,1.2611164,1.27521,carpet,held_out,0.9889480164051411,0.006358146667480469,0.8770061496925153,Texture defect
+tile/test/crack/015,1,crack,1.7175119,1.72887,tile,dev,0.9934303331077525,0.008421201814058957,0.8673847189498486,Texture defect
+screw/test/thread_side/013,1,thread_side,1.1229239,1.33483,screw,held_out,0.8412486234202108,0.0016069412231445312,1.0,Thread or head
+screw/test/thread_side/004,1,thread_side,1.1554497,1.33483,screw,held_out,0.8656156214649056,0.001392364501953125,1.0,Thread or head
+screw/test/manipulated_front/021,1,manipulated_front,1.1609386,1.33483,screw,held_out,0.8697276806784384,0.0014657974243164062,1.0,Thread or head
+screw/test/thread_side/012,1,thread_side,1.164973,1.33483,screw,held_out,0.8727500880261907,0.004034996032714844,1.0,Thread or head
+screw/test/thread_side/008,1,thread_side,1.1817647,1.33483,screw,held_out,0.8853297423641963,0.0026292800903320312,1.0,Thread or head
+screw/test/thread_side/016,1,thread_side,1.1880368,1.33483,screw,held_out,0.8900285429605268,0.005306243896484375,1.0,Thread or head
+screw/test/thread_side/009,1,thread_side,1.1981152,1.33483,screw,held_out,0.8975788677209832,0.0024576187133789062,1.0,Thread or head
+screw/test/manipulated_front/023,1,manipulated_front,1.2004784,1.33483,screw,held_out,0.8993492804327142,0.0024061203002929688,0.7173999207292905,Thread or head
+screw/test/thread_side/020,1,thread_side,1.204324,1.33483,screw,held_out,0.9022302465482496,0.0015268325805664062,1.0,Thread or head
+screw/test/thread_side/011,1,thread_side,1.2237035,1.33483,screw,held_out,0.9167485747248714,0.0016794204711914062,1.0,Thread or head
+screw/test/thread_side/000,1,thread_side,1.2239028,1.33483,screw,held_out,0.9168978821273122,0.001506805419921875,1.0,Thread or head
+screw/test/thread_top/003,1,thread_top,1.2299632,1.33483,screw,held_out,0.9214380857487471,0.0044307708740234375,1.0,Thread or head
+screw/test/thread_top/008,1,thread_top,1.2325592,1.33483,screw,held_out,0.9233829026917286,0.005359649658203125,1.0,Thread or head
+screw/test/thread_side/001,1,thread_side,1.2336193,1.33483,screw,held_out,0.9241770862207173,0.005730628967285156,1.0,Thread or head
+screw/test/manipulated_front/013,1,manipulated_front,1.2371078,1.33483,screw,held_out,0.9267905276327323,0.0029878616333007812,1.0,Thread or head
+screw/test/manipulated_front/020,1,manipulated_front,1.2397189,1.33483,screw,held_out,0.9287466568776548,0.0012960433959960938,1.0,Thread or head
+screw/test/manipulated_front/010,1,manipulated_front,1.240336,1.33483,screw,held_out,0.9292089629391009,0.0035190582275390625,0.9314363143631437,Thread or head
+screw/test/manipulated_front/017,1,manipulated_front,1.2406439,1.33483,screw,held_out,0.9294396290164291,0.0013761520385742188,1.0,Thread or head
+screw/test/thread_side/010,1,thread_side,1.2434161,1.33483,screw,held_out,0.9315164477873586,0.0029535293579101562,1.0,Thread or head
+screw/test/manipulated_front/012,1,manipulated_front,1.246887,1.33483,screw,held_out,0.9341167039997603,0.0016164779663085938,0.6188790560471976,Thread or head
+screw/test/thread_side/015,1,thread_side,1.2485948,1.33483,screw,held_out,0.9353961178577047,0.0028390884399414062,1.0,Thread or head
+screw/test/manipulated_front/011,1,manipulated_front,1.2571268,1.33483,screw,held_out,0.9417879430339444,0.0029878616333007812,0.996488988190233,Thread or head
+screw/test/thread_side/003,1,thread_side,1.2593198,1.33483,screw,held_out,0.9434308488721411,0.0019521713256835938,1.0,Thread or head
+screw/test/thread_side/021,1,thread_side,1.2715034,1.33483,screw,held_out,0.9525583033045407,0.003208160400390625,1.0,Thread or head
+screw/test/thread_side/018,1,thread_side,1.2729504,1.33483,screw,held_out,0.9536423364773042,0.00231170654296875,1.0,Thread or head
+screw/test/thread_top/022,1,thread_top,1.296532,1.33483,screw,held_out,0.9713087059775403,0.003818511962890625,1.0,Thread or head
+screw/test/manipulated_front/022,1,manipulated_front,1.2973868,1.33483,screw,held_out,0.9719490871496744,0.0014362335205078125,1.0,Thread or head
+screw/test/manipulated_front/000,1,manipulated_front,1.2977076,1.33483,screw,held_out,0.9721894173789921,0.0036296844482421875,1.0,Thread or head
+screw/test/thread_top/015,1,thread_top,1.2995883,1.33483,screw,held_out,0.9735983608399571,0.0035943984985351562,1.0,Thread or head
+screw/test/thread_side/002,1,thread_side,1.309487,1.33483,screw,held_out,0.9810140617157241,0.0021953582763671875,1.0,Thread or head
+screw/test/thread_side/022,1,thread_side,1.3114458,1.33483,screw,held_out,0.9824815144999738,0.00372314453125,1.0,Thread or head
+screw/test/manipulated_front/019,1,manipulated_front,1.3223108,1.33483,screw,held_out,0.9906211277840623,0.0016889572143554688,0.6086956521739131,Thread or head
+screw/test/thread_top/014,1,thread_top,1.3244168,1.33483,screw,held_out,0.9921988567832609,0.004677772521972656,1.0,Thread or head
+screw/test/manipulated_front/014,1,manipulated_front,1.3324286,1.33483,screw,held_out,0.9982009694118353,0.0031614303588867188,1.0,Thread or head
+capsule/test/crack/021,1,crack,1.022779,1.28866,capsule,dev,0.7936763770117798,0.000371,1.0,Tiny defect
+pill/test/color/000,1,color,1.2665112,1.59339,pill,dev,0.7948532374371623,0.000665625,1.0,Tiny defect
+capsule/test/crack/022,1,crack,1.040965,1.28866,capsule,dev,0.8077887107538063,0.000731,1.0,Tiny defect
+screw/test/thread_side/019,1,thread_side,1.140757,1.33483,screw,held_out,0.8546084520126159,0.0011510848999023438,1.0,Tiny defect
+capsule/test/poke/017,1,poke,1.1320342,1.28866,capsule,dev,0.8784583986466563,0.001274,1.0,Tiny defect
+pill/test/color/009,1,color,1.401101,1.59339,pill,dev,0.8793208191340475,0.0005046875,1.0,Tiny defect
+pill/test/color/007,1,color,1.4189345,1.59339,pill,dev,0.8905129943077338,0.0012796875,1.0,Tiny defect
+screw/test/thread_top/017,1,thread_top,1.2140427,1.33483,screw,held_out,0.9095110987916065,0.0011072158813476562,1.0,Tiny defect
+capsule/test/crack/020,1,crack,1.2012087,1.28866,capsule,dev,0.9321378020579517,0.000684,1.0,Tiny defect
+pill/test/color/008,1,color,1.503829,1.59339,pill,dev,0.9437921663873879,0.0008171875,1.0,Tiny defect
+capsule/test/poke/007,1,poke,1.2329607,1.28866,capsule,dev,0.956777350115624,0.000695,1.0,Tiny defect
+pill/test/color/015,1,color,1.5405595,1.59339,pill,dev,0.9668439616164278,0.000684375,1.0,Tiny defect
+capsule/test/poke/005,1,poke,1.2474881,1.28866,capsule,dev,0.9680506107119023,0.000997,1.0,Tiny defect
+screw/test/thread_top/012,1,thread_top,1.3115349,1.33483,screw,held_out,0.9825482645730169,0.0012159347534179688,1.0,Tiny defect
