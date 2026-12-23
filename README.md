@@ -47,8 +47,9 @@ restore them. Never include the query in its own reference set.
 **Offline preview.** With the same setup, run `python app/export_preview.py` to
 generate `outputs/preview/VisionGuard.html`. The export uses the highest and
 lowest scores in each class for each product. Counts include all 1,725 test images
-across the 15 products. The accompanying `index.html` and `cases.js` serve the same
-preview on a static host. Only the local Python app accepts uploads.
+across the 15 products. For static hosting, publish `index.html`, `cases.js` and
+the `images/` directory together. This version loads additional image pairs on demand.
+Only the local Python app accepts uploads.
 
 ## Results so far: E1 (WideResNet-50, in-category detection)
 

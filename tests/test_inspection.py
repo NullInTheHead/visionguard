@@ -99,3 +99,20 @@ def test_preview_and_offline_bundle_share_assets(tmp_path, monkeypatch):
     )
     for asset in ("inspection.css", "inspection.js"):
         assert (Path("app") / asset).read_text() in static
+
+
+def test_static_host_fetches_other_pairs_on_demand(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path("app").resolve()))
+    monkeypatch.setattr("serve.thumbnail", lambda name: "thumb")
+    build = runpy.run_path("app/export_preview.py")["static_data"]
+    sample = {"original": "data:image/png;base64,YWJj", "overlay": "data:image/png;base64,ZGVm"}
+    source = {
+        "products": {key: {"examples": {"sample": sample.copy()}} for key in ("cable", "pill")}
+    }
+    static = build(tmp_path, source)["products"]
+    assert static["cable"]["examples"]["sample"] == sample
+    assert static["pill"]["thumbnail"] == "thumb"
+    pair = static["pill"]["examples"]["sample"]
+    assert (tmp_path / pair["original"]).read_bytes() == b"abc"
+    assert (tmp_path / pair["overlay"]).read_bytes() == b"def"
+    assert source["products"]["pill"]["examples"]["sample"] == sample

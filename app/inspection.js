@@ -131,7 +131,15 @@ async function inspect() {
     const result = preview ? current.examples[id] : await scoreLocally(file);
     // A newer product or file may have been selected while the CPU was busy.
     if (serial !== request) return;
-    for (const key of ["original", "overlay"]) byId(key).src = result[key];
+    // Reveal both images together, even on a slow connection.
+    await Promise.all(
+      ["original", "overlay"].map((key) => {
+        const image = byId(key);
+        image.src = result[key];
+        return image.decode();
+      }),
+    );
+    if (serial !== request) return;
     score = preview ? row[1] : result.score;
     byId("pictures").hidden = false;
     byId("enlarge").disabled = false;
@@ -198,9 +206,8 @@ function buildLibrary() {
     const image = document.createElement("img");
     image.alt = "";
     image.onerror = () => (image.hidden = true);
-    const source = preview
-      ? Object.values(products[name].examples)[0].original
-      : products[name].thumbnail;
+    const source =
+      products[name].thumbnail || (preview && Object.values(products[name].examples)[0].original);
     if (source) image.src = source;
     else image.hidden = true;
     button.append(image, title(name));
