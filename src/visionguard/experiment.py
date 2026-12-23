@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .data import Preprocess, Sample
-from .metrics import au_pro, fpr_at_recall, image_auroc, pixel_auroc
+from .metrics import fpr_at_recall, image_auroc, pixel_metrics
 
 # ------------------------------------------------------------------ metadata
 
@@ -69,11 +69,12 @@ def run_metadata(device: str) -> dict:
 def evaluate(labels, scores, scores_max, masks, maps) -> dict:
     """The protocol's threshold-free metrics plus the oracle 95%-recall operating point."""
     op = fpr_at_recall(labels, scores, recall=0.95)
+    pixel_auc, pro = pixel_metrics(masks, maps)
     return {
         "image_auroc": image_auroc(labels, scores),
         "image_auroc_max": image_auroc(labels, scores_max),
-        "pixel_auroc": pixel_auroc(masks, maps),
-        "au_pro": au_pro(masks, maps, fpr_limit=0.3),
+        "pixel_auroc": pixel_auc,
+        "au_pro": pro,
         "fpr_at_95_recall": op.fpr,
         "rejects_per_1000_at_95_recall": op.false_rejects_per_1000,
         "threshold_at_95_recall": op.threshold,

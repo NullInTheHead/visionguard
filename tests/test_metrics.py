@@ -134,3 +134,15 @@ def test_pixel_metrics_validate_shapes():
         au_pro(masks, maps[:, :-1])
     with pytest.raises(ValueError, match="defect and normal"):
         au_pro(np.zeros_like(masks), maps)
+
+
+@pytest.mark.parametrize("levels", [None, 1, 3, 10])
+@pytest.mark.parametrize("limit", [0.05, 0.3, 1.0])
+def test_combined_pixel_metrics_match_reference(levels, limit):
+    from visionguard.metrics import pixel_metrics
+
+    masks, maps = _random_case(9, levels=levels)
+    maps = maps.astype(np.float32)
+    auc, pro = pixel_metrics(masks, maps, limit)
+    assert auc == pytest.approx(pixel_auroc(masks, maps), abs=1e-12)
+    assert pro == pytest.approx(au_pro(masks, maps, limit), abs=1e-12)

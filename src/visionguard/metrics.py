@@ -36,7 +36,7 @@ def _as_labels_scores(labels, scores) -> tuple[np.ndarray, np.ndarray]:
 
 def _as_masks_maps(masks, maps) -> tuple[np.ndarray, np.ndarray]:
     masks = np.asarray(masks).astype(bool)
-    maps = np.asarray(maps, dtype=np.float64)
+    maps = np.asarray(maps)
     if masks.ndim == 2:
         masks, maps = masks[None], maps[None]
     if masks.ndim != 3 or masks.shape != maps.shape:
@@ -61,6 +61,43 @@ def pixel_auroc(masks, maps) -> float:
     """Pixel-level AUROC over all pixels of all images."""
     masks, maps = _as_masks_maps(masks, maps)
     return float(roc_auc_score(masks.ravel(), maps.ravel()))
+
+
+def pixel_metrics(masks, maps, fpr_limit: float = 0.3) -> tuple[float, float]:
+    """Exact pixel AUROC and AU-PRO with one sort and no dense ROC arrays.
+
+    For a positive pixel, the FPR advances from left to right as its score enters
+    the threshold set. Its contribution to PRO ramps from 0 to 1 over this interval
+    (a step with no ties), then stays at 1. Integrate the ramp up to the FPR limit,
+    averaging within connected components first to give each defect equal weight.
+    """
+    if not 0 < fpr_limit <= 1:
+        raise ValueError("fpr_limit must be in (0, 1].")
+    masks, maps = _as_masks_maps(masks, maps)
+    normals = maps[~masks]
+    normals.sort()
+    n = len(normals)
+    hits = area = 0.0
+    n_regions = 0
+    for mask, scores in zip(masks, maps, strict=True):
+        if not mask.any():
+            continue
+        labels, count = ndimage.label(mask, structure=_EIGHT_CONNECTED)
+        regions = labels[mask]
+        positives = scores[mask]
+        lo = normals.searchsorted(positives, side="left")
+        hi = normals.searchsorted(positives, side="right")
+        hits += (lo + hi).sum() * 0.5
+        left = (n - hi) / n
+        right = (n - lo) / n
+        # Full or zero ramp area unless the boundary cuts through tied negatives.
+        integral = np.maximum(0.0, fpr_limit - (left + right) * 0.5)
+        cut = (left < fpr_limit) & (right > fpr_limit)
+        integral[cut] = (fpr_limit - left[cut]) ** 2 / (2 * (right[cut] - left[cut]))
+        sizes = np.bincount(regions)
+        area += (np.bincount(regions, weights=integral)[1:] / sizes[1:]).sum()
+        n_regions += count
+    return float(hits / n / masks.sum()), float(area / n_regions / fpr_limit)
 
 
 def pro_curve(masks, maps) -> tuple[np.ndarray, np.ndarray]:
