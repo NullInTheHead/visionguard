@@ -31,7 +31,7 @@ from visionguard.experiment import (
     scores_frame,
     upsert_rows,
 )
-from visionguard.features import BACKBONES, FeatureExtractor, pick_device
+from visionguard.features import BACKBONES, FeatureExtractor, pick_device, selected_spec
 from visionguard.patchcore import PatchCore
 
 KEY = ["backbone", "category", "corruption", "severity", "k", "seed"]
@@ -95,6 +95,7 @@ def main(argv=None):
     p.add_argument("--config", default="configs/e3.yaml")
     p.add_argument("--root")
     p.add_argument("--out", type=Path)
+    p.add_argument("--selection", help="Frozen layer sweep CSV for ViT evaluation")
     p.add_argument("--backbone", choices=BACKBONES)
     p.add_argument("--device")
     p.add_argument("--categories", nargs="+")
@@ -119,7 +120,9 @@ def main(argv=None):
     rec = cfg["recovery"]
     (out / "scores").mkdir(parents=True, exist_ok=True)
     device = pick_device(args.device or cfg["device"])
-    model = ShiftedScorer(FeatureExtractor(name), device=device, **opts)
+    model = ShiftedScorer(
+        FeatureExtractor(selected_spec(name, args.selection)), device=device, **opts
+    )
     done = set()
     if (out / "metrics.csv").exists():
         rows = pd.read_csv(out / "metrics.csv")

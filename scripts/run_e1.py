@@ -45,6 +45,7 @@ from visionguard.experiment import (  # noqa: E402
 def parse_args(argv):
     p = argparse.ArgumentParser(description="E1: in-category detection with PatchCore.")
     p.add_argument("--config", default="configs/e1.yaml")
+    p.add_argument("--selection", help="Frozen layer sweep CSV for ViT evaluation")
     p.add_argument("--backbone")
     p.add_argument("--categories", nargs="*", help="names, or one of: dev, held_out, all")
     p.add_argument("--root", help="MVTec AD folder (overrides the config)")
@@ -99,11 +100,13 @@ def main(argv: list[str] | None = None) -> int:
     os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
     import torch  # heavy imports after argument checks
 
-    from visionguard.features import BACKBONES, FeatureExtractor, pick_device
+    from visionguard.features import FeatureExtractor, pick_device, selected_spec
     from visionguard.patchcore import PatchCore
 
     device = pick_device(device_name)
-    spec = BACKBONES[backbone]
+    spec = selected_spec(backbone, args.selection)
+    if args.selection and args.layers:
+        raise ValueError("Use either --selection or --layers")
     if args.layers:
         layers = tuple(int(v) for v in args.layers.split(","))
         if spec.kind != "vit" or len(layers) != 2 or not 0 <= layers[0] < layers[1] < 12:
@@ -127,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
         num_workers=args.num_workers if args.num_workers is not None else pc["num_workers"],
     )
     meta = run_metadata(str(device))
+    meta["layers"] = "/".join(map(str, spec.layers))
+    meta["batch_size"] = model.batch_size
     print(f"E1 | backbone={backbone} device={meta['device']} categories={len(categories)}")
 
     for category in categories:

@@ -266,3 +266,21 @@ def test_timing_and_memory_are_recorded(structured_mvtec):
     assert set(cached.timing) == set(pred.timing)
     assert peak_rss_mb() > 10
     assert device_memory_mb(torch.device("cpu")) == {}
+
+
+def test_frozen_layers_require_complete_sweep(tmp_path):
+    import csv
+
+    from visionguard.features import selected_spec
+
+    selection = tmp_path / "selection.csv"
+    with selection.open("w") as f:
+        writer = csv.writer(f)
+        writer.writerow(["backbone", "layers", "n_categories", "selected"])
+        for name in ["vit_sup", "dinov2", "clip"]:
+            for pair in ["2,5", "3,7", "5,9"]:
+                writer.writerow([name, pair, 10, pair == "2,5"])
+    assert selected_spec("dinov2", str(selection)).layers == (2, 5)
+    selection.write_text("\n".join(selection.read_text().splitlines()[:-1]))
+    with pytest.raises(ValueError, match="90"):
+        selected_spec("dinov2", str(selection))

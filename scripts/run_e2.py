@@ -52,11 +52,13 @@ from visionguard.experiment import (  # noqa: E402
 def parse_args(argv):
     p = argparse.ArgumentParser(description="E2: zero-shot and few-shot on new products.")
     p.add_argument("--config", default="configs/e2.yaml")
+    p.add_argument("--selection", help="Frozen layer sweep CSV for ViT evaluation")
     p.add_argument("--backbone")
     p.add_argument("--categories", nargs="*", help="targets: names, or dev / held_out / all")
     p.add_argument("--root")
     p.add_argument("--out")
     p.add_argument("--device")
+    p.add_argument("--batch-size", type=int)
     p.add_argument("--ks", nargs="*", type=int)
     p.add_argument("--seeds", nargs="*", type=int)
     p.add_argument("--skip-zero-shot", action="store_true")
@@ -105,20 +107,25 @@ def main(argv: list[str] | None = None) -> int:
         reference_pool,
         shared_bank,
     )
-    from visionguard.features import FeatureExtractor, pick_device
+    from visionguard.features import FeatureExtractor, pick_device, selected_spec
     from visionguard.patchcore import PatchCore
 
     device = pick_device(args.device or cfg.get("device", "auto"))
+    spec = selected_spec(backbone, args.selection)
+    if args.selection and cache_dir:
+        cache_dir = Path(cache_dir) / ("layers_" + "_".join(map(str, spec.layers)))
     model = PatchCore(
-        FeatureExtractor(backbone, pretrained=not args.no_pretrained),
+        FeatureExtractor(spec, pretrained=not args.no_pretrained),
         device=device,
         coreset_ratio=pc["coreset_ratio"],
         num_neighbors=pc["num_neighbors"],
         sigma=pc["sigma"],
-        batch_size=pc["batch_size"],
+        batch_size=args.batch_size or pc["batch_size"],
         num_workers=pc["num_workers"],
     )
     meta = run_metadata(str(device))
+    meta["layers"] = "/".join(map(str, spec.layers))
+    meta["batch_size"] = model.batch_size
     rotated = args.rotations != "none"
     few_label = f"e2c-{args.rotations}" if rotated else "e2b"
     if rotated:

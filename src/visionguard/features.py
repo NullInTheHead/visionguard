@@ -126,3 +126,30 @@ def pick_device(device: str = "auto") -> torch.device:
     if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
+
+
+def selected_spec(backbone: str, selection: str | None) -> BackboneSpec:
+    """Read one frozen layer pair per ViT from a complete development sweep."""
+    import csv
+    from dataclasses import replace
+
+    spec = BACKBONES[backbone]
+    if not selection:
+        return spec
+    if spec.kind != "vit":
+        raise ValueError("A layer selection applies only to ViT backbones")
+    with open(selection, newline="") as f:
+        rows = list(csv.DictReader(f))
+    required = {
+        (name, pair) for name in ("vit_sup", "dinov2", "clip") for pair in ("2,5", "3,7", "5,9")
+    }
+    if (
+        len(rows) != len(required)
+        or {(r["backbone"], r["layers"]) for r in rows} != required
+        or any(int(r["n_categories"]) != 10 for r in rows)
+    ):
+        raise ValueError("Expected all 90 development runs before freezing layers")
+    chosen = [r["layers"] for r in rows if r["backbone"] == backbone and r["selected"] == "True"]
+    if len(chosen) != 1:
+        raise ValueError(f"Missing or ambiguous layer selection for {backbone}")
+    return replace(spec, layers=tuple(map(int, chosen[0].split(","))))
