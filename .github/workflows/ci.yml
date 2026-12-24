@@ -19,7 +19,7 @@ jobs:
         # "operator torchvision::nms does not exist".
         run: |
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[models,dev]"
+          pip install -e ".[models,dev,export]"
           python -c "import timm, torch, torchvision; print(torch.__version__, torchvision.__version__)"
       - name: Lint
         run: |
