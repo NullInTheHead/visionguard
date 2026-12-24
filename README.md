@@ -1,32 +1,29 @@
 # VisionGuard
 
+Why does a detector with **0.975 image AUROC** catch only **54.6% of defective screws**? VisionGuard uses PatchCore to study the gap between ranking an anomaly and rejecting a part at a fixed threshold.
+
+[**Try the inspector**](https://huggingface.co/spaces/NullInTheHead/visionguard) · [Two-page study](docs/technical-report.pdf) · [Portfolio case study](https://nullinthehead.github.io/DA-Portfolio/projects/visionguard/) · [Run locally](#local-inspection-bench)
+
 [![ci](https://github.com/NullInTheHead/visionguard/actions/workflows/ci.yml/badge.svg)](https://github.com/NullInTheHead/visionguard/actions/workflows/ci.yml)
 
-[**Try VisionGuard on Hugging Face**](https://huggingface.co/spaces/NullInTheHead/visionguard)
-· [Two-page study](docs/technical-report.pdf)
-· [Run locally with your own images](#local-inspection-bench)
-· [CPU export and parity](#fixed-bank-onnx-export)
+## Start with a missed defect
 
-Explore 60 precomputed examples across all 15 MVTec AD products. Slide between
-the original and its heatmap. Choose **Show a miss** or **Show a false alarm** and
-adjust the threshold to see the trade-off across a product’s entire test set.
-In **Benchmarks**, choose **New products** to vary the number of references
-for five held-out products. Choose **Camera changes** to inspect 15 products under
-brightness, contrast, blur, JPEG compression and noise. At severity three,
-try adding shifted normal references for blur or brightness.
+Choose **Show a miss** and move the threshold. Watch the missed defects and false alarms change across that product’s test set. The public inspector has 60 precomputed examples across 15 MVTec AD products. The local bench accepts new images.
 
-**Industrial anomaly detection under distribution shift.** Under which kinds of shift does a
-pretrained-feature detector keep working, and how few reference images does it need to
-recover on a product it has never seen?
+| Question | Finding | Evidence |
+|---|---|---|
+| Will the threshold transfer? | On five held-out products, WideResNet-50 averaged **0.986 image AUROC** and **80% defect recall**. | [Protocol](docs/protocol.md) · [Failure examples](results/failures/examples.png) |
+| What if the camera loses focus? | With strong blur, DINOv2 flagged every normal part at the clean threshold. Adding eight blurred normal references raised mean AUROC from **0.767 to 0.917** across 15 products. A new threshold needs separate calibration. | [Camera experiments](results/comparison/acquisition.md) |
+| Can text stand in for a reference bank? | On 565 images, frozen CLIP text prompts averaged **0.795 AUROC**. A shared CLIP patch bank reached **0.633**. | [Prompt study](#zero-shot-inspection-with-product-names) |
+| Can the scorer run outside PyTorch? | Both ONNX graphs preserved all 42 toothbrush decisions. The compact graph took 237 ms per image at the median, versus 81 ms for native PyTorch in the same trial. | [CPU comparison](#removing-redundant-channel-pooling) |
 
-On five held-out products the detector averages **0.986 image AUROC**, but the
-frozen threshold catches **80% of defects**. The gap is largest on screws.
-[Read the study](docs/field-notes.md), [inspect the errors](results/failures/examples.png) or [read the protocol](docs/protocol.md).
+## How much was reproduced?
 
-**How does a change in focus affect inspection?** At blur severity three, DINOv2
-flagged every good part using the clean thresholds. Adding eight blurred normal
-references raised mean image AUROC from **0.767 to 0.917** across all 15 products.
-The augmented banks still need fresh calibration. [Acquisition results and limitations](results/comparison/acquisition.md)
+A clean-checkout sample covered **174 conditions and 10,408 test queries**, including all four backbones on every held-out product. Different conditions reuse images. A separate offline audit checked 449,560 saved predictions. Recovery research continues, particularly how to recalibrate decisions after adding normal examples.
+
+[Replication commands](docs/replication.md) · [Per-condition differences](results/replication/held_out.csv) · [Research notes](docs/field-notes.md) · [Setup](#setup)
+
+Under **Benchmarks**, use **New products** to vary the reference count. **Camera changes** compares brightness, contrast, blur, compression and noise. Try the severity-three blur setting with and without additional references.
 
 ![Image AUROC versus number of reference images for four feature extractors](results/comparison/recovery.png)
 
