@@ -29,3 +29,5 @@ jobs:
         run: pytest
       - name: README results match the CSVs
         run: python scripts/make_tables.py --check
+      - name: Recompute E2 and E3 image rankings and fixed-threshold decisions
+        run: python scripts/audit_shift.py
