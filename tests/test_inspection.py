@@ -129,3 +129,24 @@ def test_acquisition_benchmarks_keep_thresholds_separate():
         assert row["corruption"] in {"blur", "brightness"}
         assert row["severity"] == "3" and row["k"] in {"1", "4", "8"}
         assert row["recall"] == row["fpr"] == ""
+
+
+def test_zero_shot_panel_matches_held_out_products():
+    rows = demo["zero_shot"]()
+    (summary,) = (row for row in rows if row["category"] == "mean")
+    products = [r for r in rows if r["category"] != "mean"]
+    assert {r["category"] for r in products} == {
+        name for name, record in demo["CATALOG"].items() if record["held"]
+    }
+    assert len(products) == 5
+    for row in products:
+        cases = demo["CATALOG"][row["category"]]["cases"]
+        assert int(row["n_test"]) == len(cases)
+        assert int(row["n_defects"]) == sum(label for _, _, label in cases)
+    assert sum(int(r["n_test"]) for r in products) == int(summary["n_test"]) == 565
+    for method in ("text", "clip_bank", "wrn50_bank"):
+        average = sum(float(r[method]) for r in products) / len(products)
+        assert average == pytest.approx(float(summary[method]))
+    for row in rows:
+        assert float(row["delta"]) == pytest.approx(float(row["text"]) - float(row["clip_bank"]))
+        assert float(row["low"]) < float(row["high"])

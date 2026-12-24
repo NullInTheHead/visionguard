@@ -302,6 +302,21 @@ const names = {
   clip: "CLIP ViT-B",
   dinov2: "DINOv2 ViT-B",
 };
+function rankingRow(name, score, spread = "") {
+  const entry = document.createElement("div");
+  const label = document.createElement("strong");
+  const track = document.createElement("i");
+  const bar = document.createElement("b");
+  const value = document.createElement("span");
+  label.textContent = name;
+  bar.style.width = Number(score) * 100 + "%";
+  track.setAttribute("aria-hidden", "true");
+  track.append(bar);
+  value.textContent = Number(score).toFixed(3) + spread;
+  entry.append(label, track, value);
+  return entry;
+}
+
 function buildBenchmarks(rows) {
   const shots = byId("shots");
   function rank(k) {
@@ -309,21 +324,12 @@ function buildBenchmarks(rows) {
     const field = full ? "full" : "mean";
     const selected = rows.filter((row) => row.k === (full ? "0" : k));
     selected.sort((a, b) => b[field] - a[field]);
-    byId("ranking").replaceChildren();
-    for (const row of selected) {
-      const entry = document.createElement("div");
-      const label = document.createElement("strong");
-      const track = document.createElement("i");
-      const bar = document.createElement("b");
-      const value = document.createElement("span");
-      label.textContent = names[row.backbone];
-      bar.style.width = Number(row[field]) * 100 + "%";
-      track.append(bar);
-      value.textContent = Number(row[field]).toFixed(3);
-      if (!full && k !== "0") value.textContent += " ± " + Number(row.std).toFixed(3);
-      entry.append(label, track, value);
-      byId("ranking").append(entry);
-    }
+    byId("ranking").replaceChildren(
+      ...selected.map((row) => {
+        const spread = full || k === "0" ? "" : " ± " + Number(row.std).toFixed(3);
+        return rankingRow(names[row.backbone], row[field], spread);
+      }),
+    );
     for (const button of shots.children)
       button.setAttribute("aria-pressed", String(button.value === k));
     byId("method").textContent = full
@@ -342,16 +348,60 @@ function buildBenchmarks(rows) {
   rank("8");
 }
 
-function buildAcquisition(rows) {
-  function study(shift) {
-    byId("productPanel").hidden = shift;
-    byId("shiftPanel").hidden = !shift;
-    byId("productStudy").setAttribute("aria-pressed", String(!shift));
-    byId("shiftStudy").setAttribute("aria-pressed", String(shift));
-    byId("studyScope").textContent = shift ? "All 15 products" : "Five held-out products";
+function setupStudies() {
+  const studies = ["product", "shift", "zero"];
+  for (const name of studies) {
+    byId(name + "Study").onclick = () => {
+      for (const id of studies) {
+        byId(id + "Panel").hidden = id !== name;
+        byId(id + "Study").setAttribute("aria-pressed", String(id === name));
+      }
+      byId("studyModel").textContent = name === "zero" ? "CLIP & PatchCore" : "PatchCore";
+      byId("studyScope").textContent =
+        name === "shift" ? "All 15 products" : "Five held-out products";
+    };
   }
-  byId("productStudy").onclick = () => study(false);
-  byId("shiftStudy").onclick = () => study(true);
+}
+
+function buildZeroShot(rows) {
+  const select = byId("zeroProduct");
+  const methods = [
+    ["CLIP text", "text"],
+    ["CLIP bank", "clip_bank"],
+    ["WideResNet bank", "wrn50_bank"],
+  ];
+  for (const { category } of rows) {
+    select.add(new Option(category === "mean" ? "All five products" : title(category), category));
+  }
+  select.value = "mean";
+  function render() {
+    const row = rows.find((r) => r.category === select.value);
+    const mean = row.category === "mean";
+    const ranked = [...methods].sort((a, b) => Number(row[b[1]]) - Number(row[a[1]]));
+    byId("zeroRanking").replaceChildren(...ranked.map(([name, key]) => rankingRow(name, row[key])));
+    byId("zeroCount").textContent = row.n_test + " images · " + row.n_defects + " defective";
+    byId("zeroDelta").textContent =
+      (Number(row.delta) > 0 ? "+" : "") + Number(row.delta).toFixed(3);
+    byId("zeroInterval").textContent =
+      "95% interval   " + Number(row.low).toFixed(3) + " to " + Number(row.high).toFixed(3);
+    byId("zeroFinding").textContent = ranked[0][0] + " ranked defects best";
+    let detail = mean
+      ? "Each product has equal weight. Select a product to see how the ranking changes."
+      : "The prompts include “a photo of a normal " +
+        row.category +
+        "” and “a photo of a damaged " +
+        row.category +
+        "”.";
+    if (Number(row.low) <= 0 && Number(row.high) >= 0)
+      detail +=
+        " The interval includes zero, so the difference between the CLIP methods is uncertain.";
+    byId("zeroExplanation").textContent = detail;
+  }
+  select.onchange = render;
+  render();
+}
+
+function buildAcquisition(rows) {
   const kind = byId("shiftKind");
   let severity = "3";
   let extra = "0";
@@ -431,6 +481,7 @@ async function initialize() {
     products: await json("/catalog"),
     benchmarks: await json("/benchmarks"),
     acquisition: await json("/acquisition"),
+    zeroShot: await json("/zero-shot"),
   };
   products = catalog.products;
   byId("source").textContent = preview ? "Precomputed examples" : "Local CPU inference";
@@ -441,6 +492,8 @@ async function initialize() {
   byId("runLocal").hidden = !preview;
   buildBenchmarks(catalog.benchmarks);
   buildAcquisition(catalog.acquisition);
+  buildZeroShot(catalog.zeroShot);
+  setupStudies();
   panel(false);
   byId("benchTab").disabled = false;
   buildLibrary();

@@ -235,7 +235,7 @@ h1 {
   font-size: 13px;
   margin-top: 8px;
 }
-.title p span:not(#source) {
+.title p span:not(#source, #studyModel) {
   color: #526479;
   margin: 0 6px;
 }
@@ -862,37 +862,37 @@ dialog p,
 #shots button[aria-pressed="true"] {
   background: var(--tint);
 }
-#ranking {
+.rank-list {
   border-block: 1px solid var(--stroke);
   padding: 24px 0;
   display: grid;
   gap: 26px;
   margin-bottom: 18px;
 }
-#ranking > div {
+.rank-list > div {
   display: grid;
   grid-template-columns: 150px 1fr 140px;
   align-items: center;
   gap: 20px;
 }
-#ranking strong {
+.rank-list strong {
   font-size: 15px;
 }
-#ranking i {
+.rank-list i {
   height: 16px;
   background: var(--stroke);
   border-radius: 4px;
   overflow: hidden;
 }
-#ranking b {
+.rank-list b {
   display: block;
   height: 100%;
   background: #849ebc;
 }
-#ranking > div:first-child b {
+.rank-list > div:first-child b {
   background: var(--accent);
 }
-#ranking span {
+.rank-list span {
   font: 14px var(--mono);
   text-align: right;
 }
@@ -1042,11 +1042,11 @@ dialog p,
     margin: 24px 0 18px;
     flex-wrap: wrap;
   }
-  #ranking > div {
+  .rank-list > div {
     grid-template-columns: 1fr auto;
     gap: 12px;
   }
-  #ranking i {
+  .rank-list i {
     grid-area: 2/1/3/3;
   }
   .shortcuts {
@@ -1202,7 +1202,7 @@ dialog p,
     width: calc(100% - 12px);
     margin-block: 4px;
   }
-  .title p span:not(#source) {
+  .title p span:not(#source, #studyModel) {
     margin: 0 2px;
   }
   #zoom {
@@ -1343,5 +1343,62 @@ dialog p,
   }
   .study-controls {
     gap: 14px 24px;
+  }
+}
+
+#zeroPanel .study-controls {
+  align-items: end;
+  gap: 8px 20px;
+}
+#zeroCount {
+  line-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.zero-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  padding-bottom: 10px;
+}
+.zero-result {
+  display: grid;
+  grid-template-columns: minmax(180px, 25%) 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: var(--inset);
+}
+.zero-result small,
+.zero-result span {
+  color: var(--muted);
+}
+#zeroDelta {
+  display: block;
+  color: var(--accent);
+  font: 600 28px/1.5 var(--mono);
+}
+#zeroExplanation {
+  margin-top: 5px;
+}
+@media (max-width: 600px) {
+  #studyTabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #studyTabs button {
+    min-width: 0;
+    padding: 9px 3px;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .zero-result {
+    grid-template-columns: 1fr;
+    padding: 15px;
+  }
+  #zeroCount {
+    line-height: 1.4;
   }
 }

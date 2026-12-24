@@ -50,6 +50,12 @@ def acquisition():
         return list(csv.DictReader(scores))
 
 
+def zero_shot():
+    """The paired comparisons use the same images in each method."""
+    with Path("results/clip_text/metrics.csv").open() as scores:
+        return list(csv.DictReader(scores))
+
+
 def examples(record):
     """Take both score extremes per label, including hard cases."""
     for label in (1, 0):
@@ -191,6 +197,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(json.dumps(benchmarks()).encode())
         elif self.path == "/acquisition":
             self.reply(json.dumps(acquisition()).encode())
+        elif self.path == "/zero-shot":
+            self.reply(json.dumps(zero_shot()).encode())
         elif self.path == "/catalog":
             # Send the small gallery before the first inference occupies the server.
             records = {k: dict(v, thumbnail=thumbnail(k)) for k, v in CATALOG.items()}

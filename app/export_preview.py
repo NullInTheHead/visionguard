@@ -9,7 +9,7 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
-from serve import APP, CATALOG, acquisition, benchmarks, examples, inspect, thumbnail
+from serve import APP, CATALOG, acquisition, benchmarks, examples, inspect, thumbnail, zero_shot
 
 
 def preview_data():
@@ -23,7 +23,12 @@ def preview_data():
                 raise ValueError(f"Score mismatch for {case}")
             images[case] = {key: result[key] for key in ("original", "overlay")}
         products[name] = dict(record, examples=images)
-    return {"products": products, "benchmarks": benchmarks(), "acquisition": acquisition()}
+    return {
+        "products": products,
+        "benchmarks": benchmarks(),
+        "acquisition": acquisition(),
+        "zeroShot": zero_shot(),
+    }
 
 
 def script(data):

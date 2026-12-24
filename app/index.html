@@ -259,7 +259,7 @@
           <div>
             <h1>Model benchmarks</h1>
             <p>
-              PatchCore <span>/</span> MVTec AD <span>/</span>
+              <span id="studyModel">PatchCore</span> <span>/</span> MVTec AD <span>/</span>
               <span id="studyScope">Five held-out products</span>
             </p>
           </div>
@@ -274,6 +274,7 @@
         <div id="studyTabs" role="group" aria-label="Benchmark study">
           <button id="productStudy" aria-pressed="true">New products</button>
           <button id="shiftStudy" aria-pressed="false">Camera changes</button>
+          <button id="zeroStudy" aria-pressed="false">Text prompts</button>
         </div>
         <div class="card comparison" id="productPanel">
           <h2>How do more reference images affect detection?</h2>
@@ -282,8 +283,46 @@
             better separation between good and defective parts.
           </p>
           <div id="shots" role="group" aria-label="Normal reference images"></div>
-          <div id="ranking" aria-live="polite"></div>
+          <div class="rank-list" id="ranking" aria-live="polite"></div>
           <p id="method"></p>
+        </div>
+        <div class="card comparison" id="zeroPanel" hidden>
+          <h2>Can words replace reference images?</h2>
+          <p>
+            Each method scores the same images without any normal examples of the target product.
+            CLIP compares descriptions of normal and damaged parts. The other methods compare
+            patches against a bank of ten different products.
+          </p>
+          <div class="study-controls">
+            <label>Product<select id="zeroProduct"></select></label>
+            <span id="zeroCount"></span>
+          </div>
+          <div aria-live="polite">
+            <div class="zero-head"><strong>Method</strong><span>Image AUROC</span></div>
+            <div class="rank-list" id="zeroRanking"></div>
+            <div class="zero-result">
+              <div>
+                <span>CLIP text vs. CLIP bank</span>
+                <strong id="zeroDelta"></strong>
+                <small id="zeroInterval"></small>
+              </div>
+              <div>
+                <strong id="zeroFinding"></strong>
+                <p id="zeroExplanation"></p>
+              </div>
+            </div>
+          </div>
+          <p>
+            The 95% interval uses 5,000 paired bootstrap samples. Preprocessing and scoring also
+            differ between methods. No threshold or pixel map was evaluated for text prompts.
+          </p>
+          <a
+            class="study-link"
+            href="https://github.com/NullInTheHead/visionguard/blob/main/configs/clip_text.yaml"
+            target="_blank"
+            rel="noopener"
+            >See the 32 prompts per product ↗</a
+          >
         </div>
         <div class="card comparison" id="shiftPanel" hidden>
           <h2>What happens when the camera changes?</h2>
