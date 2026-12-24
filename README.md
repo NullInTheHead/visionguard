@@ -19,6 +19,15 @@ On five held-out products the detector averages **0.986 image AUROC**, but the
 frozen threshold catches **80% of defects**. The gap is largest on screws.
 [Read the study](docs/field-notes.md), [inspect the errors](results/failures/examples.png) or [read the protocol](docs/protocol.md).
 
+**How does a change in focus affect inspection?** At blur severity three, DINOv2
+flagged every good part using the clean thresholds. Adding eight blurred normal
+references raised mean image AUROC from **0.767 to 0.917** across all 15 products.
+The augmented banks still need fresh calibration. [Acquisition results and limitations](results/comparison/acquisition.md)
+
+![Image AUROC versus number of reference images for four feature extractors](results/comparison/recovery.png)
+
+[Reproduction checks](docs/replication.md) cover 449,560 saved image scores and 149 fresh inference conditions.
+
 ## Local inspection bench
 
 ![Inspecting a damaged cable and lowering the threshold to catch a missed defect](docs/inspection.gif)
@@ -51,7 +60,7 @@ across the 15 products. For static hosting, publish `index.html`, `cases.js` and
 the `images/` directory together. This version loads additional image pairs on demand.
 Only the local Python app accepts uploads.
 
-## Results so far: E1 (WideResNet-50, in-category detection)
+## Results for E1 (WideResNet-50, in-category detection)
 
 Our PatchCore, 10% coreset. Each category's memory bank comes from 90% of its own
 defect-free training images; the other 10% are held back to set a threshold. This is E1:
@@ -425,9 +434,11 @@ done
 python scripts/compare_backbones.py
 ```
 
-[Recovery plots and tables](results/comparison/) use complete evaluation sets.
-A missing curve means the required runs are incomplete. Rerun the comparison script
-after adding rows.
+The [recovery comparison](results/comparison/recovery.csv) covers the same five
+held-out products for all four models. WideResNet-50 led without target references
+(0.716). DINOv2 reached 0.862 with eight, versus 0.857 for WideResNet-50. That
+difference is smaller than the standard deviation across the five draws for
+either model.
 
 E3 keeps clean references and calibration while changing the test image. Start with
 one development product. The full run includes held-out categories. Repeat with
@@ -436,10 +447,23 @@ See [the experiment settings](configs/e3.yaml) for the five shifts and recovery 
 
 ```bash
 python scripts/run_e3.py --categories toothbrush --batch-size 4
-python scripts/run_e3.py --allow-held-out --batch-size 4
 python scripts/run_e3.py --allow-held-out --recovery --batch-size 4
+for model in dinov2 clip vit_sup; do
+  python scripts/run_e3.py --allow-held-out --recovery --batch-size 2 \
+    --backbone "$model" --selection results/vit_sweep/selection.csv
+done
 python scripts/compare_backbones.py
+python scripts/shift_report.py
 ```
+
+The [shift study](results/comparison/acquisition.md) covers all 1,500 primary
+conditions and 1,800 recovery conditions. The [summary CSV](results/comparison/acquisition.csv)
+lists both bank settings on the same products. From a fresh checkout, run
+`python scripts/audit_shift.py` for the independent score audit and
+`python scripts/shift_report.py --check` for the published tables. To rerun inference,
+pass a fresh `--out` directory. E3 resumes previously saved conditions by default.
+
+![Image AUROC versus severity on all 15 products](results/comparison/shift_matched.png)
 
 With the default single-process loader, E3 decodes each test image once per product
 and keeps a clean RGB crop and mask in memory. Each shift starts from that crop.
@@ -455,6 +479,8 @@ the dataset in place.
 python scripts/benchmark_coresets.py --categories toothbrush bottle --devices cpu mps
 python scripts/audit_failures.py
 ```
+
+![Latency and accuracy for six bank and device settings per product](results/efficiency/wrn50.png)
 
 On a CPU-only machine use `--devices cpu`. The benchmark compares 1%, 10% and
 25% banks in separate processes at batch size one. Peak process memory includes
@@ -481,7 +507,7 @@ scripts/            setup_mvtec.sh, inspect_data.py, run_e1.py, run_anomalib_ref
                     choose_margin.py, apply_threshold.py, make_tables.py, run_e2.py,
                     threshold_analysis.py, calibration_diagnostic.py,
                     deployment_calibration.py, calibration_size.py, evt_analysis.py,
-                    setup_visa.sh, prepare_visa.py, (run_e3.py)
+                    setup_visa.sh, prepare_visa.py, run_e3.py, audit_shift.py, shift_report.py
 results/            CSVs and figures (committed)
 tests/              unit tests on a synthetic MVTec tree
 app/                local image scorer and threshold explorer

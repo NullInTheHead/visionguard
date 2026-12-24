@@ -86,6 +86,30 @@ allow different false-reject rates. A comparison at matched operating points wou
 better isolate the effect of the rule. VisA draws normal images from one pool,
 so these results do not establish robustness to a new camera or lighting change.
 
+## What happens when the camera loses focus?
+
+At blur severity three the clean threshold rejects all good parts on DINOv2,
+CLIP and the supervised ViT. WideResNet-50 rejects an average of 998 per 1,000
+good parts. A model can still rank most anomalies above normal images while
+effectively shutting down inspection. The clean threshold no longer separates
+the two score distributions.
+
+A second experiment adds normal images with the same synthetic shift to each
+clean bank. With eight blurred references, DINOv2’s mean image AUROC increases
+from 0.767 to 0.917. Every product improves on average over the five draws.
+CLIP makes the largest absolute gain, from 0.592 to 0.825, but finishes lower.
+For brightness, DINOv2 improves by only 0.009 and only eight products improve.
+Reference images help unevenly, even under controlled changes.
+
+These comparisons keep the clean bank and add patches. They do not separate
+the effect of a larger bank from the effect of matching the new acquisition
+conditions. No calibrated operating point was measured for an augmented bank.
+Before deploying one, reserve separate normal images from the changed camera
+for calibration and verify false rejects at the required recall.
+
+[Complete acquisition tables](../results/comparison/acquisition.md) ·
+[Score audit](../scripts/audit_shift.py)
+
 ## Evidence and reproduction
 
 Start with the [setup and experiment commands](../README.md#setup). The [protocol](protocol.md)

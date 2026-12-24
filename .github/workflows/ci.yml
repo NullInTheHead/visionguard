@@ -31,3 +31,5 @@ jobs:
         run: python scripts/make_tables.py --check
       - name: Recompute E2 and E3 image rankings and fixed-threshold decisions
         run: python scripts/audit_shift.py
+      - name: Check acquisition and recovery tables
+        run: python scripts/shift_report.py --check
