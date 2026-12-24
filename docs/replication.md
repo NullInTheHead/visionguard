@@ -41,3 +41,31 @@ python scripts/audit_shift.py
 python scripts/shift_report.py --check
 python scripts/make_tables.py --check
 ```
+
+## Independent CLIP rerun
+
+A fresh checkout of [a0e125e](https://github.com/NullInTheHead/visionguard/commit/a0e125e)
+on 24 December 2026 used a new Python 3.13 environment, the original images
+and the cached, revision-pinned CLIP weights. The run used **one CPU thread**
+instead of two, still in batches of four. It recomputed all image and prompt
+embeddings. We reused the E2a scores for the comparison.
+
+All 565 image rows matched exactly. The maximum absolute difference was zero
+for both cosine similarities and their difference. The scores CSV was byte
+identical. The AUROC and paired-interval tables also matched. This establishes
+repeatability on the same Apple M3. Other runtimes may change low-order bits.
+The checker allows 0.00001 absolute error in the cosines and text scores and
+requires exact agreement in the summary table.
+
+From a fresh checkout, activate a new virtual environment and point ROOT at
+the MVTec AD directory. The macOS constraints capture the tested package
+versions. The comparison command was added after the rerun.
+
+```bash
+pip install -c constraints-macos.txt -e ".[models,clip-text,export]"
+python -m pip check
+out=$(mktemp -d)
+python scripts/run_clip_text.py --threads 1 --root "$ROOT" --out "$out/clip_text"
+python scripts/run_clip_text.py --check --out "$out/clip_text"
+python scripts/check_replication.py "$out" --jobs clip_text
+```

@@ -61,6 +61,8 @@ bank uses 448 px intermediate patches. We cannot attribute the difference
 to prompts alone. This is image ranking only, with no pixel map or calibrated
 decision. See the [protocol](docs/protocol.md#17-e2d--a-text-only-reference-for-zero-shot-inspection),
 [per-image scores](results/clip_text/scores.csv) and [full precision results](results/clip_text/metrics.csv).
+A [fresh single-thread rerun](docs/replication.md#independent-clip-rerun)
+reproduced all 565 rows exactly.
 
 ```bash
 python scripts/run_clip_text.py --check  # audit committed results with base dependencies
