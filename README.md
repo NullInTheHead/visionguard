@@ -31,6 +31,42 @@ The augmented banks still need fresh calibration. [Acquisition results and limit
 
 [Reproduction checks](docs/replication.md) cover 449,560 saved image scores and 149 fresh inference conditions.
 
+## Zero-shot inspection with product names
+
+Can a product name help when no normal photos of that product are available?
+On the same **565 test images**, native CLIP prompts achieved **0.795** mean
+image AUROC. The shared bank of CLIP patches from ten other products reached
+**0.633**, and the WideResNet-50 bank reached **0.716**.
+
+| Held-out product | Images | Text CLIP | CLIP bank | WRN-50 bank | Text − CLIP bank, 95% interval |
+|---|---:|---:|---:|---:|---:|
+| Carpet | 117 | 0.984 | 0.890 | 0.915 | +0.094 [0.038, 0.159] |
+| Grid | 78 | 0.917 | 0.829 | 0.783 | +0.089 [−0.027, 0.211] |
+| Hazelnut | 110 | 0.726 | 0.531 | 0.790 | +0.195 [0.046, 0.343] |
+| Screw | 160 | 0.574 | 0.266 | 0.432 | +0.308 [0.176, 0.446] |
+| Transistor | 100 | 0.775 | 0.650 | 0.658 | +0.126 [−0.009, 0.259] |
+| **Product mean** | **565** | **0.795** | **0.633** | **0.716** | **+0.162 [0.108, 0.217]** |
+
+Screws improved the most, yet **0.574 AUROC is still near chance**. The
+intervals for grid and transistor include zero. The 5,000 paired bootstrap
+draws quantify uncertainty from test images within these products. They do
+not measure variation across unseen products.
+
+We [fixed the prompts](configs/clip_text.yaml) after seeing E2a and before
+running the text baseline. The score is the difference in cosine similarity
+to anomalous and normal phrases. This comparison changes several factors:
+the text model uses product names and a 224 px global embedding, while the
+bank uses 448 px intermediate patches. We cannot attribute the difference
+to prompts alone. This is image ranking only, with no pixel map or calibrated
+decision. See the [protocol](docs/protocol.md#17-e2d--a-text-only-reference-for-zero-shot-inspection),
+[per-image scores](results/clip_text/scores.csv) and [full precision results](results/clip_text/metrics.csv).
+
+```bash
+python scripts/run_clip_text.py --check  # audit committed results with base dependencies
+pip install -e ".[models,clip-text]"
+python scripts/run_clip_text.py          # MVTec AD and pinned CLIP weights required
+```
+
 ## Local inspection bench
 
 ![Inspecting a damaged cable and lowering the threshold to catch a missed defect](docs/inspection.gif)

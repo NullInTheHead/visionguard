@@ -1,0 +1,11 @@
+{
+  "model": "openai/clip-vit-base-patch16",
+  "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+  "git_commit": "7f9fbae",
+  "device": "cpu",
+  "batch_size": 4,
+  "threads": 2,
+  "torch": "2.15.0",
+  "transformers": "4.57.6",
+  "numpy": "2.5.4"
+}
