@@ -3,6 +3,7 @@
 [![ci](https://github.com/NullInTheHead/visionguard/actions/workflows/ci.yml/badge.svg)](https://github.com/NullInTheHead/visionguard/actions/workflows/ci.yml)
 
 [**Try VisionGuard on Hugging Face**](https://huggingface.co/spaces/NullInTheHead/visionguard)
+· [Two-page study](docs/technical-report.pdf)
 · [Run locally with your own images](#local-inspection-bench)
 
 Explore 60 precomputed examples across all 15 MVTec AD products. Slide between
