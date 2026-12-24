@@ -296,13 +296,13 @@ function panel(benchmarks) {
 byId("benchTab").onclick = () => panel(true);
 byId("inspectTab").onclick = () => panel(false);
 
+const names = {
+  wrn50: "WideResNet-50",
+  vit_sup: "Supervised ViT-B",
+  clip: "CLIP ViT-B",
+  dinov2: "DINOv2 ViT-B",
+};
 function buildBenchmarks(rows) {
-  const names = {
-    wrn50: "WideResNet-50",
-    vit_sup: "Supervised ViT-B",
-    clip: "CLIP ViT-B",
-    dinov2: "DINOv2 ViT-B",
-  };
   const shots = byId("shots");
   function rank(k) {
     const full = k === "all";
@@ -342,11 +342,95 @@ function buildBenchmarks(rows) {
   rank("8");
 }
 
+function buildAcquisition(rows) {
+  function study(shift) {
+    byId("productPanel").hidden = shift;
+    byId("shiftPanel").hidden = !shift;
+    byId("productStudy").setAttribute("aria-pressed", String(!shift));
+    byId("shiftStudy").setAttribute("aria-pressed", String(shift));
+    byId("studyScope").textContent = shift ? "All 15 products" : "Five held-out products";
+  }
+  byId("productStudy").onclick = () => study(false);
+  byId("shiftStudy").onclick = () => study(true);
+  const kind = byId("shiftKind");
+  let severity = "3";
+  let extra = "0";
+
+  function display() {
+    const subset = rows.filter((row) => row.corruption === kind.value && row.severity === severity);
+    const recovery = subset.some((row) => row.k === "8");
+    byId("extraGroup").hidden = !recovery;
+    if (!recovery) extra = "0";
+    for (const [group, value] of [
+      ["severity", severity],
+      ["extra", extra],
+    ]) {
+      for (const button of byId(group).children)
+        button.setAttribute("aria-pressed", String(button.value === value));
+    }
+    const augmented = extra !== "0";
+    byId("metricLabel").textContent = augmented ? "AUROC change" : "Good flagged / 1,000";
+    const ranking = byId("shiftRanking");
+    ranking.replaceChildren();
+    const selected = subset.filter((row) => row.k === extra).sort((a, b) => b.mean - a.mean);
+    for (const row of selected) {
+      const entry = document.createElement("div");
+      entry.className = "shift-grid";
+      const label = document.createElement("strong");
+      label.textContent = names[row.backbone];
+      const track = document.createElement("i");
+      const bar = document.createElement("b");
+      bar.style.width = Number(row.mean) * 100 + "%";
+      track.append(bar);
+      if (augmented) {
+        const marker = document.createElement("em");
+        marker.style.left = (Number(row.mean) - Number(row.change)) * 100 + "%";
+        track.append(marker);
+      }
+      const score = document.createElement("span");
+      score.textContent = Number(row.mean).toFixed(3);
+      const result = document.createElement("span");
+      result.textContent = augmented
+        ? (Number(row.change) > 0 ? "+" : "") + Number(row.change).toFixed(3)
+        : (Number(row.fpr) * 1000).toFixed(1);
+      result.className = augmented && Number(row.change) >= 0 ? "gain" : "risk-value";
+      entry.append(label, track, score, result);
+      ranking.append(entry);
+    }
+    byId("shiftNote").textContent = augmented
+      ? "Ticks mark the original bank. Bars average five draws after adding normal references with the same image change. The new banks need their own thresholds before false alarms can be measured."
+      : "The reference bank and thresholds use clean images. The last column counts false alarms per 1,000 good parts. " +
+        (recovery
+          ? "Add shifted references above to see whether separation improves."
+          : "Added references were tested for blur and brightness at severity 3.");
+  }
+  function buttons(group, values, choose) {
+    for (const k of values) {
+      const button = document.createElement("button");
+      button.value = button.textContent = String(k);
+      button.onclick = () => {
+        choose(button.value);
+        display();
+      };
+      byId(group).append(button);
+    }
+  }
+  buttons("severity", [1, 2, 3, 4, 5], (value) => {
+    severity = value;
+  });
+  buttons("extra", [0, 1, 4, 8], (value) => {
+    extra = value;
+  });
+  kind.onchange = display;
+  display();
+}
+
 async function initialize() {
   const json = async (path) => (await fetch(path)).json();
   const catalog = window.preview || {
     products: await json("/catalog"),
     benchmarks: await json("/benchmarks"),
+    acquisition: await json("/acquisition"),
   };
   products = catalog.products;
   byId("source").textContent = preview ? "Precomputed examples" : "Local CPU inference";
@@ -356,7 +440,9 @@ async function initialize() {
   byId("local").hidden = preview;
   byId("runLocal").hidden = !preview;
   buildBenchmarks(catalog.benchmarks);
+  buildAcquisition(catalog.acquisition);
   panel(false);
+  byId("benchTab").disabled = false;
   buildLibrary();
   byId("loading").hidden = true;
   product("cable");

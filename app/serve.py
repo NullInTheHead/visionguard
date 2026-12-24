@@ -45,6 +45,11 @@ def benchmarks():
         return list(csv.DictReader(scores))
 
 
+def acquisition():
+    with Path("results/comparison/acquisition.csv").open() as scores:
+        return list(csv.DictReader(scores))
+
+
 def examples(record):
     """Take both score extremes per label, including hard cases."""
     for label in (1, 0):
@@ -184,6 +189,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply((APP / self.path[1:]).read_bytes(), mime + "; charset=utf-8")
         elif self.path == "/benchmarks":
             self.reply(json.dumps(benchmarks()).encode())
+        elif self.path == "/acquisition":
+            self.reply(json.dumps(acquisition()).encode())
         elif self.path == "/catalog":
             # Send the small gallery before the first inference occupies the server.
             records = {k: dict(v, thumbnail=thumbnail(k)) for k, v in CATALOG.items()}

@@ -70,7 +70,7 @@
           <button id="inspectTab" aria-pressed="true">
             <svg><use href="#scan" /></svg>Inspect
           </button>
-          <button id="benchTab" aria-pressed="false">
+          <button id="benchTab" aria-pressed="false" disabled>
             <svg><use href="#bars" /></svg>Benchmarks
           </button>
         </nav>
@@ -258,7 +258,10 @@
         <div class="title">
           <div>
             <h1>Model benchmarks</h1>
-            <p>PatchCore <span>/</span> MVTec AD <span>/</span> Five held-out products</p>
+            <p>
+              PatchCore <span>/</span> MVTec AD <span>/</span>
+              <span id="studyScope">Five held-out products</span>
+            </p>
           </div>
           <a
             class="button"
@@ -268,7 +271,11 @@
             >Read the study <svg><use href="#arrow" /></svg
           ></a>
         </div>
-        <div class="card comparison">
+        <div id="studyTabs" role="group" aria-label="Benchmark study">
+          <button id="productStudy" aria-pressed="true">New products</button>
+          <button id="shiftStudy" aria-pressed="false">Camera changes</button>
+        </div>
+        <div class="card comparison" id="productPanel">
           <h2>How do more reference images affect detection?</h2>
           <p>
             Choose how many normal images of the new product are available. Higher image AUROC means
@@ -277,6 +284,45 @@
           <div id="shots" role="group" aria-label="Normal reference images"></div>
           <div id="ranking" aria-live="polite"></div>
           <p id="method"></p>
+        </div>
+        <div class="card comparison" id="shiftPanel" hidden>
+          <h2>What happens when the camera changes?</h2>
+          <p>
+            Compare synthetic changes to lighting, focus and image quality. Each of the 15 products
+            has equal weight. A higher AUROC means better separation of defects from good parts.
+          </p>
+          <div class="study-controls">
+            <label
+              >Image change
+              <select id="shiftKind">
+                <option value="blur">Blur</option>
+                <option value="brightness">Brightness</option>
+                <option value="contrast">Contrast</option>
+                <option value="jpeg">JPEG compression</option>
+                <option value="noise">Noise</option>
+              </select>
+            </label>
+            <div>
+              Severity
+              <div id="severity" role="group" aria-label="Severity"></div>
+            </div>
+            <div id="extraGroup">
+              Added references
+              <div id="extra" role="group" aria-label="Added references"></div>
+            </div>
+          </div>
+          <div class="shift-grid shift-head">
+            <span>Model</span><span>Image AUROC</span><span id="metricLabel"></span>
+          </div>
+          <div id="shiftRanking" aria-live="polite"></div>
+          <p id="shiftNote"></p>
+          <a
+            class="study-link"
+            href="https://github.com/NullInTheHead/visionguard/blob/main/results/comparison/acquisition.md"
+            target="_blank"
+            rel="noopener"
+            >Study results and limitations ↗</a
+          >
         </div>
       </section>
       <footer>

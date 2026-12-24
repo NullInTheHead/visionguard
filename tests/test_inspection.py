@@ -116,3 +116,16 @@ def test_static_host_fetches_other_pairs_on_demand(tmp_path, monkeypatch):
     assert (tmp_path / pair["original"]).read_bytes() == b"abc"
     assert (tmp_path / pair["overlay"]).read_bytes() == b"def"
     assert source["products"]["pill"]["examples"]["sample"] == sample
+
+
+def test_acquisition_benchmarks_keep_thresholds_separate():
+    rows = demo["acquisition"]()
+    base = [r for r in rows if r["k"] == "0"]
+    adapted = [r for r in rows if r["k"] != "0"]
+    assert len(base) == 4 * 5 * 5
+    assert len(adapted) == 4 * 2 * 3
+    assert all(0 <= float(r["fpr"]) <= 1 for r in base)
+    for row in adapted:
+        assert row["corruption"] in {"blur", "brightness"}
+        assert row["severity"] == "3" and row["k"] in {"1", "4", "8"}
+        assert row["recall"] == row["fpr"] == ""
