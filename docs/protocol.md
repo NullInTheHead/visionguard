@@ -676,3 +676,15 @@ Either outcome is reported.
 * v1.12 (2026-11-12) — D5 settled: VisA with its official one-class split is the clean test set (section 15); section 11.5 clean test, frozen settings and predictions recorded before any VisA image is loaded.
 * v1.13 (2026-11-14) — Section 11.5 outcome on VisA: 4 of 5 predictions held, the ranking prediction missed. No setting changed.
 * v1.14 (2026-11-14) — Section 12.1 ViT layer sweep: candidates, selection rule and predictions recorded before any ViT run.
+
+
+* v1.15 (2026-12-24) — The [90-run development sweep](../results/vit_sweep/metrics.csv) selected blocks (2, 5) for all three ViTs. The [selection](../results/vit_sweep/selection.csv) was committed at 3f60fd6 before the held-out comparisons. E3 and E3b are complete. No selection criterion or threshold changed.
+
+### Section 12.1 outcomes
+
+1. The predicted deep DINOv2 choice did not hold. Its highest combined criterion was 0.9544 at (3, 7). The shallow pair scored 0.9534 and won under the registered 0.002 tie rule. CLIP and supervised ViT both selected (2, 5) as anticipated.
+2. No selected ViT exceeded the WideResNet-50 development image AUROC by 0.005. The highest selected ViT value was 0.9864 for DINOv2.
+3. The prediction that CLIP would have the lowest selected AU-PRO did not hold. Supervised ViT scored 0.9079, CLIP 0.9163 and DINOv2 0.9203.
+4. The timing comparison is descriptive. In the [E3 primary grid](../results/e3/metrics.csv) the sums of the four mean timing components were about 139 ms/image for WideResNet-50 and 207–216 ms/image for the ViTs. The observed ratios were below two. The CNN used batches of four and the ViTs batches of two. Host load and crop caching varied. A controlled same-batch comparison remains open.
+
+[Acquisition results](../results/comparison/acquisition.md) · [Release replication](replication.md)

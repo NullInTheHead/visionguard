@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visionguard"
-version = "0.0.1"
+version = "1.0.0"
 description = "Industrial anomaly detection under distribution shift: when does a pretrained-feature detector keep working, and how few reference images does it need to recover?"
 readme = "README.md"
 requires-python = ">=3.10"

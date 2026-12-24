@@ -8,8 +8,10 @@
 Explore 60 precomputed examples across all 15 MVTec AD products. Slide between
 the original and its heatmap. Choose **Show a miss** or **Show a false alarm** and
 adjust the threshold to see the trade-off across a product’s entire test set.
-**Benchmarks** compares four backbones on five held-out products as the number
-of normal reference images changes.
+In **Benchmarks**, choose **New products** to vary the number of references
+for five held-out products. Choose **Camera changes** to inspect 15 products under
+brightness, contrast, blur, JPEG compression and noise. At severity three,
+try adding shifted normal references for blur or brightness.
 
 **Industrial anomaly detection under distribution shift.** Under which kinds of shift does a
 pretrained-feature detector keep working, and how few reference images does it need to
@@ -178,6 +180,11 @@ The full evaluation protocol, including the category split and leakage rules, is
 [`docs/protocol.md`](docs/protocol.md).
 
 ## Setup
+
+The [tested macOS versions](constraints-macos.txt) pin the main libraries used
+for the release checks. On Python 3.13 for Apple Silicon, add
+`-c constraints-macos.txt` to the installation with model dependencies.
+Other platforms can use the package ranges below.
 
 Needs Python 3.10+. Use a virtual environment. On macOS, Homebrew and python.org Python
 install the commands as `python3` and `pip3`, and Homebrew's Python refuses system-wide
