@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 KEYS = {
@@ -32,6 +33,70 @@ def compare(folder, published=Path("results"), jobs=tuple(KEYS)):
         pd.testing.assert_frame_equal(values, expected[METRICS], check_exact=True)
         rows.append((job, len(values), int(actual.n_test.sum())))
     return rows
+
+
+def score_differences(fresh, baseline, n_test):
+    """Reject mismatched IDs and labels before comparing test scores."""
+    keys = ["id", "label", "defect_type"]
+    values = ["score", "score_max"]
+    frames = []
+    for source in (fresh, baseline):
+        raw = pd.read_csv(source)
+        test = raw[raw.split == "test"].sort_values("id").reset_index(drop=True)
+        if (
+            len(test) != n_test
+            or not test.id.is_unique
+            or not np.isfinite(test[values]).all().all()
+        ):
+            raise ValueError(f"Invalid test scores in {source}")
+        frames.append(test)
+    current, reference = frames
+    pd.testing.assert_frame_equal(current[keys], reference[keys], check_exact=True)
+    delta = (current[values] - reference[values]).abs()
+    return {
+        "changed_test_rows": int((delta > 0).any(axis=1).sum()),
+        "max_score_error": delta.score.max(),
+        "max_unweighted_error": delta.score_max.max(),
+    }
+
+
+def score_report(folder, jobs, published=Path("results")):
+    """Per-condition E1/E3 differences, including small drifts hidden by rounded metrics."""
+    rows = []
+    for job in jobs:
+        keys = KEYS[job]
+        original = pd.read_csv(published / job / "metrics.csv").set_index(keys)
+        measured = pd.read_csv(folder / job / "metrics.csv")
+        if measured.empty or measured.duplicated(keys).any() or not original.index.is_unique:
+            raise ValueError("Missing or duplicate conditions")
+        for row in measured.to_dict("records"):
+            key = tuple(row[k] for k in keys)
+            ref = original.loc[key]
+            if job == "e1":
+                suffix = "_fullref" if not row["calibration_fraction"] else ""
+                stem = f"{row['backbone']}_{row['category']}{suffix}"
+            elif job == "e3":
+                stem = "_".join(map(str, key))
+            else:
+                raise ValueError("Detailed score comparison supports E1 and E3")
+            path = Path(job) / "scores" / (stem + ".csv")
+            scores = score_differences(folder / path, published / path, row["n_test"])
+            drift = abs(np.array([row[k] - ref[k] for k in METRICS]))
+            if not np.isfinite(drift).all():
+                raise ValueError("Invalid metrics")
+            rows.append(
+                {
+                    "commit": row["git_commit"],
+                    "experiment": job,
+                    "condition": stem,
+                    "device": row["device"],
+                    "test_queries": row["n_test"],
+                    **scores,
+                    "changed_metrics": int((drift > 0).sum()),
+                    "max_metric_error": drift.max(),
+                }
+            )
+    return pd.DataFrame(rows)
 
 
 def compare_text(folder, published=Path("results/clip_text")):
@@ -67,7 +132,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="Parent of fresh experiment folders")
     parser.add_argument("--jobs", nargs="+", choices=[*KEYS, "clip_text"], default=list(KEYS))
+    parser.add_argument(
+        "--score-report",
+        type=Path,
+        help="Write E1/E3 test score differences before checking metric equality",
+    )
     args = parser.parse_args()
+    if args.score_report:
+        if not set(args.jobs) <= {"e1", "e3"}:
+            parser.error("--score-report requires --jobs e1 and/or e3")
+        summary = score_report(args.folder, args.jobs)
+        args.score_report.parent.mkdir(parents=True, exist_ok=True)
+        summary.to_csv(args.score_report, index=False)
     if "clip_text" in args.jobs:
         compare_text(args.folder / "clip_text")
     for job, conditions, images in compare(args.folder, jobs=[j for j in args.jobs if j in KEYS]):
