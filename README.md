@@ -5,6 +5,7 @@
 [**Try VisionGuard on Hugging Face**](https://huggingface.co/spaces/NullInTheHead/visionguard)
 · [Two-page study](docs/technical-report.pdf)
 · [Run locally with your own images](#local-inspection-bench)
+· [CPU export and parity](#fixed-bank-onnx-export)
 
 Explore 60 precomputed examples across all 15 MVTec AD products. Slide between
 the original and its heatmap. Choose **Show a miss** or **Show a false alarm** and
@@ -533,6 +534,56 @@ The [failure inventory](results/failures/errors.csv) uses the frozen threshold
 and rule-based groups. See [paired examples](results/failures/examples.png) to
 inspect the crop and defect mask for each group.
 
+## Fixed-bank ONNX export
+
+**All 42 toothbrush decisions matched.** The CPU export and PyTorch each
+detected 29 of 30 defective brushes and accepted all 12 normal ones. Both
+achieved 0.99722 image AUROC. The largest absolute differences were
+0.00000882 in the score and 0.00002992 at any map pixel, both below the
+[0.001 limit](docs/protocol.md#18-fixed-bank-cpu-export).
+
+Toothbrush has the smallest reference set among the development products.
+Its 54 reference images yield a 4,234-patch bank (16.54 MiB) at the standard
+10% coreset ratio. We fitted it from scratch on CPU and kept six normal
+images separate for calibration. The threshold, 1.345414, belongs to this
+bank. The 125.62 MiB graph embeds both the WideResNet features and the bank.
+Changing products requires a new bank, calibration and export.
+
+| Apple M3 CPU, two threads | Median per image | 95th percentile |
+|---|---:|---:|
+| PyTorch | 106.31 ms | 437.19 ms |
+| ONNX Runtime | 427.05 ms | 1,069.86 ms |
+
+**ONNX Runtime was slower in this run.** These are 126 timed calls per
+backend at batch one after three warm-ups. Backend order alternated across
+images and passes. Both ran on a shared laptop while other work was active.
+Timings varied considerably across passes. They exclude startup, fitting,
+decoding and crop preparation, so they cannot be compared directly with
+the loading-inclusive coreset benchmark above.
+
+[Raw latency samples](results/onnx/latency.csv) · [Per-image parity](results/onnx/parity.csv)
+· [Runtime versions and threshold](results/onnx/run.json)
+
+```bash
+# Audit the committed measurements without a graph or MVTec AD.
+python scripts/export_onnx.py --check
+
+# Rebuild with MVTec AD and the pretrained model. Outputs remain local.
+pip install -e ".[export]"
+python scripts/export_onnx.py --out outputs/onnx/measurements
+python scripts/score_onnx.py data/mvtec_anomaly_detection/toothbrush/test/defective/000.png \
+  --map outputs/onnx/map.npy
+```
+
+Keep `outputs/onnx/toothbrush.onnx` and `toothbrush.json` together. The
+scoring command needs only the base package and ONNX Runtime. It converts
+the image to RGB, resizes to 256 × 256 and center-crops to 224 × 224.
+The graph accepts `image`, a float32 tensor of shape `[1, 3, 224, 224]`
+in [0, 1]. It performs normalization, feature extraction, patch aggregation,
+exact bank search, nine-neighbour reweighting and smoothing. It returns
+`score` of shape `[1]` and `anomaly_map` of shape `[1, 224, 224]` in crop
+coordinates. The CLI applies the threshold from the JSON file.
+
 ## Repository layout
 
 ```
@@ -547,11 +598,14 @@ src/visionguard/
   experiment.py     metrics rows, CSV logging with run metadata, heatmap grids, E2 curves
   banks.py          cached coresets, the shared zero-shot bank, few-shot draws
   corruptions.py    acquisition-shift transforms (Phase 3)
+  clip_text.py      text prompts and paired bootstrap for E2d
+  onnx_scorer.py    fixed-bank image scoring graph and CPU parity helpers
 scripts/            setup_mvtec.sh, inspect_data.py, run_e1.py, run_anomalib_reference.py,
                     choose_margin.py, apply_threshold.py, make_tables.py, run_e2.py,
                     threshold_analysis.py, calibration_diagnostic.py,
                     deployment_calibration.py, calibration_size.py, evt_analysis.py,
-                    setup_visa.sh, prepare_visa.py, run_e3.py, audit_shift.py, shift_report.py
+                    setup_visa.sh, prepare_visa.py, run_e3.py, audit_shift.py, shift_report.py,
+                    run_clip_text.py, export_onnx.py, score_onnx.py
 results/            CSVs and figures (committed)
 tests/              unit tests on a synthetic MVTec tree
 app/                local image scorer and threshold explorer
