@@ -43,3 +43,20 @@ def test_onnx_graph_runs_on_unseen_inputs(tiny, tmp_path):
         result = session.run(None, {"image": image.numpy()})
         for expected, actual in zip(native(tiny, image), result, strict=True):
             np.testing.assert_allclose(expected, actual, atol=1e-5)
+
+
+def test_compact_wrn_pooling_matches_full_projection():
+    from visionguard.onnx_scorer import wrn_patches
+    from visionguard.patchcore import embed_patches
+
+    g = torch.Generator().manual_seed(7)
+    features = [torch.rand(2, 512, 8, 8, generator=g), torch.rand(2, 1024, 4, 4, generator=g)]
+    expected, grid = embed_patches(features)
+    actual, shape = wrn_patches(features)
+    assert shape == grid
+    torch.testing.assert_close(actual, expected, atol=0, rtol=0)
+
+
+def test_compact_pooling_rejects_unmatched_backbone(tiny):
+    with pytest.raises(ValueError, match="WRN-50"):
+        FixedBankScorer(tiny, compact=True)

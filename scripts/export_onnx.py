@@ -65,7 +65,24 @@ def summarize(parity, timings, threshold):
     return stats
 
 
-def benchmark(model, session, tests):
+def summarize_all(parity, timings, threshold):
+    stats = summarize(parity, timings, threshold)
+    if "compact_score" in parity:
+        extra = summarize(
+            parity.assign(onnx_score=parity.compact_score, max_map_error=parity.compact_map_error),
+            timings.assign(onnx_ms=timings.compact_ms),
+            threshold,
+        )
+        stats["compact"] = {
+            **extra["onnx"],
+            **{
+                key: extra[key] for key in ("max_score_error", "max_map_error", "changed_decisions")
+            },
+        }
+    return stats
+
+
+def benchmark(model, session, tests, compact=None):
     import torch
 
     from visionguard.onnx_scorer import native
@@ -79,6 +96,8 @@ def benchmark(model, session, tests):
         "native": lambda i: native(model, tensors[i]),
         "onnx": lambda i: session.run(None, {"image": arrays[i]}),
     }
+    if compact is not None:
+        backends["compact"] = lambda i: compact.run(None, {"image": arrays[i]})
     for call in backends.values():
         for i in range(3):
             call(i)
@@ -89,37 +108,40 @@ def benchmark(model, session, tests):
             values = {}
             timing = {"id": s.id, "repeat": repeat}
             order = list(backends)
-            if (repeat + i) % 2:
+            if compact is not None:
+                # Rotate positions so each backend runs first once per image.
+                shift = (repeat + i) % len(order)
+                order = order[shift:] + order[:shift]
+            elif (repeat + i) % 2:
                 order.reverse()
             for name in order:
                 start = time.perf_counter_ns()
                 values[name] = backends[name](i)
                 timing[name + "_ms"] = (time.perf_counter_ns() - start) / 1e6
             timings.append(timing)
-            a, m = values["native"]
-            b, n = values["onnx"]
-            if a.shape != b.shape or m.shape != n.shape:
-                raise ValueError("ONNX output shape mismatch")
-            err = float(np.max(np.abs(m - n)))
+            a, m = values.pop("native")
             if repeat == 0:
-                parity.append(
-                    {
-                        "id": s.id,
-                        "label": s.label,
-                        "native_score": float(a[0]),
-                        "onnx_score": float(b[0]),
-                        "max_map_error": err,
-                    }
-                )
-            else:
-                if a[0] != parity[i]["native_score"] or b[0] != parity[i]["onnx_score"]:
-                    raise ValueError("Image scores changed across identical CPU passes")
-                parity[i]["max_map_error"] = max(parity[i]["max_map_error"], err)
+                parity.append({"id": s.id, "label": s.label, "native_score": float(a[0])})
+            row = parity[i]
+            if float(a[0]) != row["native_score"]:
+                raise ValueError("Native scores changed across identical CPU passes")
+            for name, (b, n) in values.items():
+                if a.shape != b.shape or m.shape != n.shape:
+                    raise ValueError("ONNX output shape mismatch")
+                err = float(np.max(np.abs(m - n)))
+                if not np.isfinite(err):
+                    raise ValueError("Nonfinite map error")
+                field = name + "_score"
+                if repeat and row[field] != float(b[0]):
+                    raise ValueError("ONNX scores changed across identical CPU passes")
+                row[field] = float(b[0])
+                key = "max_map_error" if name == "onnx" else "compact_map_error"
+                row[key] = max(row.get(key, 0.0), err)
         print("Completed timing pass", repeat + 1, flush=True)
     return pd.DataFrame(parity), pd.DataFrame(timings)
 
 
-def run(root, graph, out):
+def run(root, graph, out, *, compare_pooling=False):
     import onnx
     import onnxruntime
     import timm
@@ -146,9 +168,14 @@ def run(root, graph, out):
     crop = detector.extractor.preprocess.image(load_image(calibration[0].path))
     print("Fitted bank", tuple(detector.memory_bank.shape), "threshold", threshold, flush=True)
     export(detector, torch.from_numpy(np.ascontiguousarray(crop[None])), graph)
+    compact = None
+    if compare_pooling:
+        second = graph.with_name(graph.stem + "_compact.onnx")
+        export(detector, torch.from_numpy(np.ascontiguousarray(crop[None])), second, compact=True)
+        compact = cpu_session(second, THREADS)
     session = cpu_session(graph, THREADS)
-    parity, timings = benchmark(detector, session, tests)
-    stats = summarize(parity, timings, threshold)
+    parity, timings = benchmark(detector, session, tests, compact)
+    stats = summarize_all(parity, timings, threshold)
     run_info = {
         "git_commit": git_commit(),
         "product": CATEGORY,
@@ -171,6 +198,10 @@ def run(root, graph, out):
         "max_abs_tolerance": TOLERANCE,
         "metrics": stats,
     }
+    if compare_pooling:
+        run_info["compact_graph_bytes"] = second.stat().st_size
+        info = {**run_info, "graph_bytes": run_info["compact_graph_bytes"], "pooling": "compact"}
+        second.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n")
     out.mkdir(exist_ok=True, parents=True)
     parity.to_csv(out / "parity.csv", index=False)
     timings.to_csv(out / "latency.csv", index=False)
@@ -185,7 +216,9 @@ def check(out):
     reference = pd.read_csv("results/e1/scores/wrn50_toothbrush.csv")
     ids = reference[reference.split == "test"][["id", "label"]]
     pd.testing.assert_frame_equal(parity[["id", "label"]], ids.reset_index(drop=True))
-    stats = summarize(parity, pd.read_csv(out / "latency.csv"), info["threshold"])
+    stats = summarize_all(parity, pd.read_csv(out / "latency.csv"), info["threshold"])
+    if set(stats) != set(info["metrics"]):
+        raise ValueError("Incomplete backend measurements")
     for key, value in stats.items():
         if isinstance(value, dict):
             for metric, num in value.items():
@@ -200,10 +233,17 @@ if __name__ == "__main__":
     parser.add_argument("--root", default="data/mvtec_anomaly_detection")
     parser.add_argument("--out", type=Path, default=Path("results/onnx"))
     parser.add_argument("--graph", type=Path, default=Path("outputs/onnx/toothbrush.onnx"))
+    parser.add_argument(
+        "--compare-pooling",
+        action="store_true",
+        help="Also benchmark WRN channel pooling without dense projections",
+    )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.check:
         check(args.out)
     else:
         os.environ.setdefault("OMP_NUM_THREADS", str(THREADS))
-        run(args.root, args.graph, args.out)
+        if args.compare_pooling and args.out.resolve() == Path("results/onnx").resolve():
+            parser.error("Select a separate --out directory for the three-way benchmark")
+        run(args.root, args.graph, args.out, compare_pooling=args.compare_pooling)

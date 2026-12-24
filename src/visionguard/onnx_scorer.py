@@ -11,6 +11,22 @@ from torch import nn
 from .patchcore import PatchCore, StageTimer, embed_patches, gaussian_blur
 
 
+def wrn_patches(features):
+    """Exact specialization for WRN stages 2/3 and 1024-dimensional embeddings.
+
+    The generic projection duplicates each fine channel and then averages the
+    two copies. Coarse channels pass through once and adjacent pairs are pooled.
+    There is no need to materialize the three sparse averaging matrices.
+    """
+    fine, coarse = features
+    fine = F.avg_pool2d(fine, kernel_size=3, stride=1, padding=1)
+    coarse = F.avg_pool2d(coarse, kernel_size=3, stride=1, padding=1)
+    grid = fine.shape[-2:]
+    coarse = F.interpolate(coarse, size=grid, mode="bilinear", align_corners=False)
+    paired = (coarse[:, ::2] + coarse[:, 1::2]) * 0.5
+    return torch.cat([fine, paired], dim=1).flatten(2).transpose(1, 2), grid
+
+
 class FixedBankScorer(nn.Module):
     """Expose the same calibrated detector without a Python nearest-neighbour loop.
 
@@ -18,13 +34,19 @@ class FixedBankScorer(nn.Module):
     The fixed export is for small product banks, not the much larger E2a union.
     """
 
-    def __init__(self, model: PatchCore):
+    def __init__(self, model: PatchCore, *, compact=False):
         super().__init__()
         bank = model.memory_bank
         if bank is None or model.device.type != "cpu":
             raise ValueError("Fit a CPU memory bank before exporting")
         if not 1 < model.num_neighbors <= len(bank):
             raise ValueError("A reweighted score requires enough support vectors")
+        if compact and (
+            model.extractor.spec.key != "wrn50"
+            or (model.pretrain_dim, model.target_dim) != (1024, 1024)
+        ):
+            raise ValueError("Compact pooling requires the standard WRN-50 embedding")
+        self.compact = compact
         self.extractor = model.extractor
         self.size = model.extractor.preprocess.output_size
         self.k = model.num_neighbors
@@ -41,7 +63,11 @@ class FixedBankScorer(nn.Module):
         ).clamp_min(0)
 
     def forward(self, image):
-        patches, grid = embed_patches(self.extractor(image), self.pretrain_dim, self.target_dim)
+        features = self.extractor(image)
+        if self.compact:
+            patches, grid = wrn_patches(features)
+        else:
+            patches, grid = embed_patches(features, self.pretrain_dim, self.target_dim)
         patches = patches[0]
         nearest, indices = self.squared_distances(patches).min(1)
         distances = nearest.sqrt()
@@ -70,11 +96,11 @@ def native(model, image):
     return score.numpy(), amap.numpy()
 
 
-def export(model, example, path: Path):
+def export(model, example, path: Path, *, compact=False):
     """Export a self-contained FP32 graph. Trace using a calibration crop."""
     import onnx
 
-    graph = FixedBankScorer(model).eval()
+    graph = FixedBankScorer(model, compact=compact).eval()
     if example.shape != (1, 3, graph.size, graph.size) or example.dtype != torch.float32:
         raise ValueError("Provide one preprocessed float32 RGB crop, NCHW")
     path.parent.mkdir(parents=True, exist_ok=True)

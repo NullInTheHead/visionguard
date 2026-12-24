@@ -1,0 +1,19 @@
+{
+  "calibration_ids": [
+    "toothbrush/train/good/001",
+    "toothbrush/train/good/008",
+    "toothbrush/train/good/009",
+    "toothbrush/train/good/011",
+    "toothbrush/train/good/043",
+    "toothbrush/train/good/048"
+  ],
+  "graph_bytes": 131721658,
+  "threads": 1,
+  "onnxruntime": "1.32.0",
+  "kernel_time_share": {
+    "bank_products": 0.218325,
+    "channel_pooling": 0.160247,
+    "convolution": 0.600926,
+    "other": 0.020503
+  }
+}

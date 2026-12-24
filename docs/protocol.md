@@ -736,3 +736,23 @@ per backend, after three warm-ups each. Use three passes through every
 preloaded test crop, alternating backend order. Report median and 95th
 percentile wall time. Exclude fitting, export, startup, file I/O and crop
 preparation. Keep graph weights and bank local.
+
+### 18.1 Follow-up on CPU cost
+
+The first export was slower than PyTorch. A one-thread ONNX Runtime trace
+on six normal calibration crops suggested disproportionate work in three
+matrix products for channel pooling. In WRN-50 only, the 512-channel fine
+features are duplicated to 1,024 channels and adjacent values are then
+averaged. This is an identity operation. The 1,024-channel coarse features
+are first left unchanged and then averaged in adjacent pairs. Specialize
+those two branches directly, retaining the same grid, interpolation,
+FP32 arithmetic, bank, top-nine weights and smoothing. No score labels or
+accept/reject rates guide this change.
+
+Keep the original benchmark. For a separate comparison fit one fresh bank,
+then export both the original and compact projections from that bank.
+Cycle the three backends' positions across images and passes so each runs
+first once per image. Keep the original warm-ups, number of passes, thread
+limits, tolerances and decision checks. Compare all three within this
+follow-up only. The proportions in the one-thread trace are diagnostic,
+not predictions of a two-thread speedup.
