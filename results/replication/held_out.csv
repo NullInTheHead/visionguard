@@ -9,6 +9,16 @@ aca9adc,e1,dinov2_grid,mps,78,0,0.0,0.0,0,0.0
 aca9adc,e1,dinov2_hazelnut,mps,110,0,0.0,0.0,0,0.0
 aca9adc,e1,dinov2_screw,mps,160,0,0.0,0.0,0,0.0
 aca9adc,e1,dinov2_transistor,mps,100,0,0.0,0.0,0,0.0
+aca9adc,e1,clip_carpet,mps,117,0,0.0,0.0,0,0.0
+aca9adc,e1,clip_grid,mps,78,0,0.0,0.0,0,0.0
+aca9adc,e1,clip_hazelnut,mps,110,0,0.0,0.0,0,0.0
+aca9adc,e1,clip_screw,mps,160,0,0.0,0.0,0,0.0
+aca9adc,e1,clip_transistor,mps,100,0,0.0,0.0,0,0.0
+aca9adc,e1,vit_sup_carpet,mps,117,0,0.0,0.0,0,0.0
+aca9adc,e1,vit_sup_grid,mps,78,0,0.0,0.0,0,0.0
+aca9adc,e1,vit_sup_hazelnut,mps,110,0,0.0,0.0,0,0.0
+aca9adc,e1,vit_sup_screw,mps,160,0,0.0,0.0,0,0.0
+aca9adc,e1,vit_sup_transistor,mps,100,0,0.0,0.0,0,0.0
 aca9adc,e3,wrn50_grid_brightness_3_0_-1,mps,78,0,0.0,0.0,0,0.0
 aca9adc,e3,wrn50_grid_contrast_3_0_-1,mps,78,0,0.0,0.0,0,0.0
 aca9adc,e3,wrn50_grid_blur_3_0_-1,mps,78,0,0.0,0.0,0,0.0

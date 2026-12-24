@@ -86,7 +86,15 @@ the published study. These checks do not test zero-shot transfer.
 |---|---:|---:|---:|---:|
 | E1 · WRN-50 · all five held-out products | 5 | 565 | 0 | 0 |
 | E1 · DINOv2 · all five held-out products | 5 | 565 | 0 | 0 |
+| E1 · CLIP · all five held-out products | 5 | 565 | 0 | 0 |
+| E1 · Supervised ViT · all five held-out products | 5 | 565 | 0 | 0 |
 | E3 · WRN-50 · grid, all five shifts at severity 3 | 5 | 390 | 0 | 0 |
+
+All 25 conditions reproduced exactly at saved precision, across 2,650 test
+queries, 5,300 score values and 125 aggregate metric values. Together with
+the initial 149 conditions, this brings the E1–E3 replication sample to
+**174 conditions and 10,408 test queries**. The separate CLIP text rerun
+above is outside those counts.
 
 The [condition-level differences](../results/replication/held_out.csv)
 compare IDs, labels and defect types before checking each image score and
@@ -104,7 +112,7 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
 out=$(mktemp -d)
 python scripts/run_e1.py --root "$ROOT" --device mps --backbone wrn50 \
     --categories held_out --allow-held-out --batch-size 4 --no-heatmaps --out "$out/e1"
-for model in dinov2; do
+for model in dinov2 clip vit_sup; do
     python scripts/run_e1.py --root "$ROOT" --device mps --backbone "$model" \
         --selection results/vit_sweep/selection.csv --categories held_out \
         --allow-held-out --batch-size 2 --no-heatmaps --out "$out/e1"
