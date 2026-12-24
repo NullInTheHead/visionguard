@@ -1,0 +1,28 @@
+# Frozen E2d prompt ensemble. Only the product name changes across categories.
+model: openai/clip-vit-base-patch16
+revision: 57c216476eefef5ab752ec549e440a49ae4ae5f3
+split: configs/split.yaml
+products:
+  carpet: carpet
+  grid: grid
+  hazelnut: hazelnut
+  screw: screw
+  transistor: transistor
+templates:
+  - "a photo of a {state}."
+  - "a close-up photo of a {state}."
+  - "a cropped photo of a {state}."
+  - "a detailed photo of a {state}."
+normal:
+  - "normal {product}"
+  - "flawless {product}"
+  - "pristine {product}"
+  - "{product} without defects"
+anomalous:
+  - "damaged {product}"
+  - "defective {product}"
+  - "flawed {product}"
+  - "{product} with defects"
+bootstrap:
+  seed: 0
+  draws: 5000

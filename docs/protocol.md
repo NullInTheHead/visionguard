@@ -688,3 +688,51 @@ Either outcome is reported.
 4. The timing comparison is descriptive. In the [E3 primary grid](../results/e3/metrics.csv) the sums of the four mean timing components were about 139 ms/image for WideResNet-50 and 207–216 ms/image for the ViTs. The observed ratios were below two. The CNN used batches of four and the ViTs batches of two. Host load and crop caching varied. A controlled same-batch comparison remains open.
 
 [Acquisition results](../results/comparison/acquisition.md) · [Release replication](replication.md)
+
+## 17. E2d — a text-only reference for zero-shot inspection
+
+Added December 24, 2026, after the E2a analysis and **before computing any
+text scores**. This is a follow-up on the same five held-out products. The
+shared-bank results were already known, so this is not a blind replication.
+
+* Freeze [the exact prompts and model revision](../configs/clip_text.yaml).
+  Use OpenAI CLIP ViT-B/16 at its native 224 px resolution with its supplied
+  image processor. Only the product noun changes. No training, good reference
+  images, defect subtype names, threshold search or selection among prompts.
+* Cross four templates with four descriptions per state. Unit-normalize
+  individual projected text embeddings, then average by state and normalize
+  again. Score a unit image embedding by its cosine similarity to the anomalous
+  prototype minus its similarity to the normal prototype. Higher means more
+  anomalous. Never reverse the sign on a weak product.
+* The primary comparison is the original CLIP E2a shared bank on exactly
+  the same image IDs and binary labels. Report WRN-50 E2a as secondary
+  context. Both banks use only the ten development products. The text method
+  uses the target product name. CLIP E2a uses 448 px intermediate patches,
+  so the contrast includes resolution, layer choice and aggregation.
+* Report image AUROC by product and the unweighted five-product mean.
+  For text minus CLIP E2a use 5,000 paired bootstrap draws (seed 0), resampling
+  positive and negative images separately within product and retaining the
+  five products. Report 2.5th and 97.5th percentiles. These intervals condition
+  on this product set. No localization or calibrated accept/reject claim.
+  The prompt ensemble is inspired by WinCLIP. Its multi-scale windowing and
+  segmentation are outside this baseline.
+
+## 18. Fixed-bank CPU export
+
+Freeze the WRN-50 E1 detector for toothbrush, the smallest development
+reference set and one of the existing efficiency benchmarks. This limits
+the bank embedded in the graph and makes verification possible on an 8 GB
+laptop. The choice is for footprint, not representative timing. Fit the
+canonical 10% coreset on the CPU, retaining the existing calibration split,
+seed and margin. Do not use test images to choose a bank or threshold.
+
+The graph accepts one preprocessed RGB crop in [0, 1]. Include normalization,
+the backbone, patch pooling, the bank search, nine-neighbour reweighting and
+the smoothed anomaly map. Check every test image against native PyTorch
+using the same bank. Require maximum absolute error ≤ 0.001 on the scalar
+and map, identical decisions at the PyTorch calibration threshold, and
+report both AUROCs. Benchmark CPU inference at batch one and two threads
+per backend, after three warm-ups each. Use three passes through every
+preloaded test crop, alternating backend order. Report median and 95th
+percentile wall time. Exclude fitting, export, startup, file I/O and crop
+preparation. Keep graph weights and bank local.
