@@ -69,3 +69,39 @@ python scripts/run_clip_text.py --threads 1 --root "$ROOT" --out "$out/clip_text
 python scripts/run_clip_text.py --check --out "$out/clip_text"
 python scripts/check_replication.py "$out" --jobs clip_text
 ```
+
+## Fresh inference on held-out products
+
+We used [aca9adc](https://github.com/NullInTheHead/visionguard/commit/aca9adc)
+in an independent GitHub checkout and the new Python environment above.
+These runs read the original MVTec AD files and cached pretrained weights.
+The memory banks were rebuilt from the normal training images. E3 used a
+separate fit with an explicit dataset root to bypass saved E2 banks. All
+runs used Apple M3 MPS. In E1 each product has its own references, as in
+the published study. These checks do not test zero-shot transfer.
+
+| Fresh run | Conditions | Test queries | Changed score rows | Changed metric values |
+|---|---:|---:|---:|---:|
+| E1 · WRN-50 · all five held-out products | 5 | 565 | 0 | 0 |
+| E3 · WRN-50 · grid, all five shifts at severity 3 | 5 | 390 | 0 | 0 |
+
+The [condition-level differences](../results/replication/held_out.csv)
+compare IDs, labels and defect types before checking each image score and
+the unweighted maximum patch score. The five aggregate metrics are checked
+at published CSV precision. Differences in raw pixel maps and timings are
+outside this check. A product shown under multiple shifts contributes
+repeated queries on the same test images.
+
+Run in a fresh directory with the environment from the CLIP rerun. The
+detailed score comparison option was added after the inference checkout.
+The grid condition always uses clean references with no recovery images.
+
+```bash
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+out=$(mktemp -d)
+python scripts/run_e1.py --root "$ROOT" --device mps --backbone wrn50 \
+    --categories held_out --allow-held-out --batch-size 4 --no-heatmaps --out "$out/e1"
+python scripts/run_e3.py --root "$ROOT" --device mps --categories grid \
+    --allow-held-out --severities 3 --batch-size 4 --out "$out/e3"
+python scripts/check_replication.py "$out" --jobs e1 e3 --score-report "$out/held_out.csv"
+```
