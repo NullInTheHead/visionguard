@@ -77,12 +77,15 @@ in an independent GitHub checkout and the new Python environment above.
 These runs read the original MVTec AD files and cached pretrained weights.
 The memory banks were rebuilt from the normal training images. E3 used a
 separate fit with an explicit dataset root to bypass saved E2 banks. All
-runs used Apple M3 MPS. In E1 each product has its own references, as in
+runs used Apple M3 MPS. The DINOv2 process restarted after carpet,
+keeping that completed row and running only the four missing products.
+In E1 each product has its own references, as in
 the published study. These checks do not test zero-shot transfer.
 
 | Fresh run | Conditions | Test queries | Changed score rows | Changed metric values |
 |---|---:|---:|---:|---:|
 | E1 · WRN-50 · all five held-out products | 5 | 565 | 0 | 0 |
+| E1 · DINOv2 · all five held-out products | 5 | 565 | 0 | 0 |
 | E3 · WRN-50 · grid, all five shifts at severity 3 | 5 | 390 | 0 | 0 |
 
 The [condition-level differences](../results/replication/held_out.csv)
@@ -101,6 +104,11 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
 out=$(mktemp -d)
 python scripts/run_e1.py --root "$ROOT" --device mps --backbone wrn50 \
     --categories held_out --allow-held-out --batch-size 4 --no-heatmaps --out "$out/e1"
+for model in dinov2; do
+    python scripts/run_e1.py --root "$ROOT" --device mps --backbone "$model" \
+        --selection results/vit_sweep/selection.csv --categories held_out \
+        --allow-held-out --batch-size 2 --no-heatmaps --out "$out/e1"
+done
 python scripts/run_e3.py --root "$ROOT" --device mps --categories grid \
     --allow-held-out --severities 3 --batch-size 4 --out "$out/e3"
 python scripts/check_replication.py "$out" --jobs e1 e3 --score-report "$out/held_out.csv"

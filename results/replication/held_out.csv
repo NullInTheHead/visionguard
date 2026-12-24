@@ -4,6 +4,11 @@ aca9adc,e1,wrn50_grid,mps,78,0,0.0,0.0,0,0.0
 aca9adc,e1,wrn50_hazelnut,mps,110,0,0.0,0.0,0,0.0
 aca9adc,e1,wrn50_screw,mps,160,0,0.0,0.0,0,0.0
 aca9adc,e1,wrn50_transistor,mps,100,0,0.0,0.0,0,0.0
+aca9adc,e1,dinov2_carpet,mps,117,0,0.0,0.0,0,0.0
+aca9adc,e1,dinov2_grid,mps,78,0,0.0,0.0,0,0.0
+aca9adc,e1,dinov2_hazelnut,mps,110,0,0.0,0.0,0,0.0
+aca9adc,e1,dinov2_screw,mps,160,0,0.0,0.0,0,0.0
+aca9adc,e1,dinov2_transistor,mps,100,0,0.0,0.0,0,0.0
 aca9adc,e3,wrn50_grid_brightness_3_0_-1,mps,78,0,0.0,0.0,0,0.0
 aca9adc,e3,wrn50_grid_contrast_3_0_-1,mps,78,0,0.0,0.0,0,0.0
 aca9adc,e3,wrn50_grid_blur_3_0_-1,mps,78,0,0.0,0.0,0,0.0

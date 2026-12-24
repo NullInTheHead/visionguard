@@ -31,7 +31,7 @@ The augmented banks still need fresh calibration. [Acquisition results and limit
 ![Image AUROC versus number of reference images for four feature extractors](results/comparison/recovery.png)
 
 [Reproduction checks](docs/replication.md) cover 449,560 saved E2/E3 scores and
-159 fresh E1–E3 conditions, including [held-out product reruns](docs/replication.md#fresh-inference-on-held-out-products).
+164 fresh E1–E3 conditions, including [held-out product reruns](docs/replication.md#fresh-inference-on-held-out-products).
 
 ## Zero-shot inspection with product names
 
