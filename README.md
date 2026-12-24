@@ -586,6 +586,47 @@ exact bank search, nine-neighbour reweighting and smoothing. It returns
 `score` of shape `[1]` and `anomaly_map` of shape `[1, 224, 224]` in crop
 coordinates. The CLI applies the threshold from the JSON file.
 
+### Removing redundant channel pooling
+
+A [one-thread CPU trace](results/onnx/profile.json) on the six calibration
+crops attributed 60.1% of operator time to convolutions, 21.8% to bank
+matrix products and 16.0% to three dense pooling projections. In this WRN
+configuration the fine branch duplicates each channel and immediately
+averages each duplicate pair. We can keep it unchanged. The coarse branch
+only needs to average adjacent channels. The [compact graph](src/visionguard/onnx_scorer.py)
+implements those operations directly without changing the reference bank.
+
+In a separate [clean-checkout comparison](results/onnx_followup/run.json)
+we rotated the order of all three backends over the same 42 images and
+three passes. The compact graph cut median ONNX latency by **17.2%**.
+It was faster on 109 of 126 paired calls. Native PyTorch remained fastest.
+
+| Same-run comparison | Graph size | Median per image | 95th percentile |
+|---|---:|---:|---:|
+| PyTorch | — | 81.14 ms | 486.07 ms |
+| Original ONNX | 125.65 MiB | 286.34 ms | 953.39 ms |
+| Compact ONNX | 111.64 MiB | 237.02 ms | 754.57 ms |
+
+The ONNX variants produced identical scalar scores on all 42 images and
+both passed the original map and decision checks. Timing varied across
+passes even with fewer competing jobs. Compare rows within this table
+to isolate the change in pooling. [Paired calls](results/onnx_followup/latency.csv)
+· [Per-image errors](results/onnx_followup/parity.csv).
+
+```bash
+# Inspect stored results without inference.
+python scripts/export_onnx.py --check --out results/onnx_followup
+
+# From the original graph above, attribute kernel time on calibration crops.
+python scripts/profile_onnx.py
+
+# Fit one fresh bank and compare native, dense and compact exports side by side.
+python scripts/export_onnx.py --compare-pooling --out outputs/onnx/followup/measurements \
+  --graph outputs/onnx/followup/toothbrush.onnx
+python scripts/score_onnx.py data/mvtec_anomaly_detection/toothbrush/test/good/000.png \
+  --graph outputs/onnx/followup/toothbrush_compact.onnx
+```
+
 ## Repository layout
 
 ```

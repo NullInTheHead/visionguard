@@ -1,0 +1,47 @@
+{
+  "git_commit": "aca9adc",
+  "product": "toothbrush",
+  "backbone": "wrn50",
+  "references": 54,
+  "calibration_images": 6,
+  "threshold": 1.3454142785072325,
+  "bank_patches": 4234,
+  "bank_mib": 16.5390625,
+  "graph_bytes": 131751670,
+  "opset": 18,
+  "platform": "Darwin arm64",
+  "python": "3.13.1",
+  "torch": "2.15.0",
+  "timm": "1.0.30",
+  "onnx": "1.24.0",
+  "onnxruntime": "1.32.0",
+  "threads": 2,
+  "warmups": 3,
+  "max_abs_tolerance": 0.001,
+  "metrics": {
+    "test_images": 42,
+    "passes": 3,
+    "max_score_error": 8.821487426757812e-06,
+    "max_map_error": 2.9921531677246094e-05,
+    "changed_decisions": 0,
+    "native": {
+      "image_auroc": 0.9972222222222222,
+      "median_ms": 81.142187,
+      "p95_ms": 486.06687524999995
+    },
+    "onnx": {
+      "image_auroc": 0.9972222222222222,
+      "median_ms": 286.342875,
+      "p95_ms": 953.3896875
+    },
+    "compact": {
+      "image_auroc": 0.9972222222222222,
+      "median_ms": 237.02295850000002,
+      "p95_ms": 754.57108325,
+      "max_score_error": 8.821487426757812e-06,
+      "max_map_error": 2.9921531677246094e-05,
+      "changed_decisions": 0
+    }
+  },
+  "compact_graph_bytes": 117066422
+}

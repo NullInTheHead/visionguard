@@ -36,4 +36,6 @@ jobs:
       - name: Match text-prompt results to E2a and recompute paired intervals
         run: python scripts/run_clip_text.py --check
       - name: Verify CPU export parity gates and latency summaries
-        run: python scripts/export_onnx.py --check
+        run: |
+          python scripts/export_onnx.py --check
+          python scripts/export_onnx.py --check --out results/onnx_followup
